@@ -4,25 +4,44 @@ const THEME_KEY = 'ranobe-theme'
 const theme = ref('dark')
 let initialized = false
 
-const applyTheme = (nextTheme) => {
-  theme.value = nextTheme
-  if (typeof document !== 'undefined') {
-    document.documentElement.setAttribute('data-theme', nextTheme)
+const readSavedTheme = () => {
+  if (typeof window === 'undefined') return null
+  try {
+    const saved = window.localStorage.getItem(THEME_KEY)
+    return saved === 'light' || saved === 'dark' ? saved : null
+  } catch {
+    return null
   }
-  if (typeof window !== 'undefined') {
+}
+
+const persistTheme = (nextTheme) => {
+  if (typeof window === 'undefined') return
+  try {
     window.localStorage.setItem(THEME_KEY, nextTheme)
+  } catch {
+    // Theme switching must still work when storage is unavailable.
   }
+}
+
+const applyTheme = (nextTheme) => {
+  const resolved = nextTheme === 'light' ? 'light' : 'dark'
+  theme.value = resolved
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', resolved)
+  }
+  persistTheme(resolved)
 }
 
 const initTheme = () => {
   if (initialized || typeof window === 'undefined') return
-  const savedTheme = window.localStorage.getItem(THEME_KEY)
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    applyTheme(savedTheme)
-  } else {
-    applyTheme('dark')
-  }
+  const savedTheme = readSavedTheme()
+  applyTheme(savedTheme ?? 'dark')
   initialized = true
+}
+
+export const resetThemeForTests = () => {
+  initialized = false
+  theme.value = 'dark'
 }
 
 export const useTheme = () => {

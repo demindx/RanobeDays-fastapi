@@ -31,7 +31,7 @@ const mappedItems = computed(() => (activeBookmark.value?.items || []).map(mapBo
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-xl font-bold text-white sm:text-2xl">Закладки</h1>
+      <h1 class="text-xl font-bold text-ink sm:text-2xl">Закладки</h1>
       <div class="flex items-center gap-2">
         <AppViewModeToggle v-model="viewMode" />
         <AppButton variant="neutral" size="sm" class="gap-1.5" @click="openSettings">
@@ -41,7 +41,7 @@ const mappedItems = computed(() => (activeBookmark.value?.items || []).map(mapBo
       </div>
     </div>
 
-    <div class="rounded-2xl border border-zinc-700/70 bg-zinc-900/80">
+    <div class="rounded-2xl border border-line/70 bg-surface/80">
       <AppTabs v-model:model-value="activeBookmarkId" :tabs="bookmarkTabs" />
 
       <div class="p-4 sm:p-6">

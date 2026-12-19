@@ -29,15 +29,15 @@ const tagName = computed(() => (props.href ? 'a' : 'button'))
 const variantClass = computed(() => {
   switch (props.variant) {
     case 'primary':
-      return 'bg-lime-300 text-zinc-900 hover:bg-lime-200'
+      return 'bg-accent text-accent-ink hover:bg-accent-hover'
     case 'primary-gradient':
       return 'bg-gradient-to-r from-lime-300 via-emerald-300 to-green-300 text-zinc-900 hover:from-lime-200 hover:via-emerald-200 hover:to-green-200'
     case 'success':
-      return 'border border-emerald-300 bg-emerald-300/20 text-emerald-300 hover:bg-emerald-300/30'
+      return 'border border-success bg-success-surface/20 text-success-content hover:bg-success-surface/30'
     case 'danger':
-      return 'border border-rose-300 bg-rose-300/15 text-rose-300 hover:bg-rose-300/25'
+      return 'border border-danger bg-danger-surface/15 text-danger-content hover:bg-danger-surface/25'
     default:
-      return 'border border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
+      return 'border border-line bg-surface-soft text-ink-secondary hover:bg-surface-elevated'
   }
 })
 

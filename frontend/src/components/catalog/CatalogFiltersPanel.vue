@@ -17,12 +17,12 @@ const emit = defineEmits(['toggle', 'set-year-range', 'reset'])
 </script>
 
 <template>
-  <aside class="divide-y divide-zinc-800 rounded-xl border border-zinc-700/70 bg-zinc-900/80">
+  <aside class="divide-y divide-line-subtle rounded-xl border border-line/70 bg-surface/80">
     <div class="flex items-center justify-between px-3 py-2.5">
-      <h2 class="text-sm font-semibold text-zinc-200">Фильтры</h2>
+      <h2 class="text-sm font-semibold text-ink-secondary">Фильтры</h2>
       <button
         type="button"
-        class="cursor-pointer text-xs text-zinc-500 transition hover:text-zinc-300"
+        class="cursor-pointer text-xs text-muted-soft transition hover:text-ink-secondary"
         @click="emit('reset')"
       >
         Сбросить

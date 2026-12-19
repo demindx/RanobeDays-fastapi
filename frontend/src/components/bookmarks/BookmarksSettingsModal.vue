@@ -56,13 +56,13 @@ const handleCreate = () => {
   <AppModal
     :open="props.open"
     container-class="flex items-end justify-center px-3 py-3 sm:items-center sm:px-4 sm:py-6"
-    panel-class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-900 p-4 shadow-2xl sm:p-5"
+    panel-class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-2xl sm:p-5"
     @close="emit('close')"
   >
     <div class="mb-4 flex items-center justify-between gap-2">
       <div>
-        <h3 class="text-base font-semibold text-white sm:text-lg">Настройки закладок</h3>
-        <p class="text-xs text-zinc-400">Управляйте названиями и видимостью.</p>
+        <h3 class="text-base font-semibold text-ink sm:text-lg">Настройки закладок</h3>
+        <p class="text-xs text-muted">Управляйте названиями и видимостью.</p>
       </div>
       <AppButton variant="neutral" size="sm" @click="emit('close')"> Закрыть </AppButton>
     </div>
@@ -71,16 +71,16 @@ const handleCreate = () => {
       <div
         v-for="bookmark in bookmarks"
         :key="bookmark.id"
-        class="rounded-lg border border-zinc-700 bg-zinc-800/50 px-3 py-2"
+        class="rounded-lg border border-line bg-surface-soft/50 px-3 py-2"
       >
         <div class="flex items-center gap-2">
           <AppInput v-model="drafts[bookmark.id]" type="text" class="flex-1" />
-          <span class="shrink-0 rounded-full bg-zinc-700/50 px-2 py-0.5 text-xs text-zinc-400">
+          <span class="shrink-0 rounded-full bg-surface-elevated/50 px-2 py-0.5 text-xs text-muted">
             {{ bookmark.items.length }}
           </span>
         </div>
 
-        <div v-if="errors[bookmark.id]" class="mt-1 text-xs text-red-400">
+        <div v-if="errors[bookmark.id]" class="mt-1 text-xs text-danger-content">
           {{ errors[bookmark.id] }}
         </div>
 
@@ -90,8 +90,8 @@ const handleCreate = () => {
             :class="[
               'rounded-full px-2.5 py-1 text-xs font-medium transition',
               bookmark.isPublic
-                ? 'border border-emerald-300/40 bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25'
-                : 'border border-rose-300/40 bg-rose-400/15 text-rose-300 hover:bg-rose-400/25',
+                ? 'border border-success/40 bg-success-surface/15 text-success-content hover:bg-success-surface/25'
+                : 'border border-danger/40 bg-danger-surface/15 text-danger-content hover:bg-danger-surface/25',
             ]"
             @click="togglePrivacy(bookmark.id)"
           >
@@ -110,8 +110,8 @@ const handleCreate = () => {
       </div>
     </div>
 
-    <div class="mt-3 space-y-2 border-t border-zinc-800 pt-3">
-      <p class="text-xs font-medium text-zinc-400">Новая закладка</p>
+    <div class="mt-3 space-y-2 border-t border-line-subtle pt-3">
+      <p class="text-xs font-medium text-muted">Новая закладка</p>
       <div class="flex gap-2">
         <AppInput
           v-model="createName"
@@ -122,7 +122,7 @@ const handleCreate = () => {
         />
         <AppButton variant="primary" size="sm" @click="handleCreate"> Создать </AppButton>
       </div>
-      <p v-if="createError" class="text-xs text-red-400">{{ createError }}</p>
+      <p v-if="createError" class="text-xs text-danger-content">{{ createError }}</p>
     </div>
   </AppModal>
 </template>

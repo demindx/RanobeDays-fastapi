@@ -21,9 +21,9 @@ const retry = () => {
 <template>
   <slot v-if="!hasError" />
 
-  <div v-else class="rounded-xl border border-red-500/30 bg-red-950/20 px-5 py-8 text-center">
-    <p class="mb-1 text-sm font-semibold text-red-300">Что-то пошло не так</p>
-    <p class="mb-4 text-sm text-zinc-400">
+  <div v-else class="rounded-xl border border-danger/30 bg-danger-surface/10 px-5 py-8 text-center">
+    <p class="mb-1 text-sm font-semibold text-danger-content">Что-то пошло не так</p>
+    <p class="mb-4 text-sm text-muted">
       {{ error?.message || 'Неизвестная ошибка' }}
     </p>
     <AppButton variant="neutral" size="sm" @click="retry"> Попробовать снова </AppButton>

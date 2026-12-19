@@ -30,27 +30,29 @@ const { isAuthModalOpen } = useAuth()
 
 <template>
   <header
-    class="rounded-2xl border border-zinc-700/70 bg-zinc-900/80 px-3 py-3 sm:px-4 sm:py-4 md:hidden"
+    class="rounded-2xl border border-line/70 bg-surface/80 px-3 py-3 sm:px-4 sm:py-4 md:hidden"
   >
     <AppSearchInput />
   </header>
 
   <header
-    class="hidden rounded-2xl border border-zinc-700/70 bg-zinc-900/80 px-3 py-3 sm:px-4 sm:py-4 md:block"
+    class="hidden rounded-2xl border border-line/70 bg-surface/80 px-3 py-3 sm:px-4 sm:py-4 md:block"
   >
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
       <RouterLink to="/" class="rounded-md transition hover:opacity-90">
         <Icon class="h-7 w-auto sm:h-8" />
       </RouterLink>
 
-      <nav class="flex flex-wrap items-center gap-1.5 text-xs text-zinc-300 sm:gap-2 sm:text-sm">
+      <nav
+        class="flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary sm:gap-2 sm:text-sm"
+      >
         <component
           :is="link.to ? RouterLink : 'a'"
           v-for="link in navLinks"
           :key="link.label"
           :to="link.to"
           :href="link.href"
-          class="cursor-pointer select-none rounded-md px-2 py-1 transition hover:bg-zinc-800 hover:text-white"
+          class="cursor-pointer select-none rounded-md px-2 py-1 transition hover:bg-surface-soft hover:text-ink"
         >
           {{ link.label }}
         </component>
@@ -77,13 +79,13 @@ const { isAuthModalOpen } = useAuth()
         <div v-else class="flex items-center gap-2">
           <RouterLink
             to="/notifications"
-            class="relative rounded-lg border border-zinc-700 bg-zinc-800 p-2 text-zinc-200 transition hover:bg-zinc-700 active:scale-95"
+            class="relative rounded-lg border border-line bg-surface-soft p-2 text-ink-secondary transition hover:bg-surface-elevated active:scale-95"
             aria-label="Уведомления"
           >
             <NotificationBellIcon />
             <span
               v-if="props.hasUnreadNotifications"
-              class="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border border-zinc-900 bg-emerald-400"
+              class="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border border-surface bg-emerald-400"
             />
           </RouterLink>
 

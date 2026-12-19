@@ -36,10 +36,10 @@ const markAsRead = (event, list, id) => {
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-xl font-bold text-white sm:text-2xl">Уведомления</h1>
+      <h1 class="text-xl font-bold text-ink sm:text-2xl">Уведомления</h1>
     </div>
 
-    <div class="rounded-2xl border border-zinc-700/70 bg-zinc-900/80">
+    <div class="rounded-2xl border border-line/70 bg-surface/80">
       <AppTabs v-model:model-value="activeTab" :tabs="tabs" />
 
       <div class="p-4 sm:p-6">
@@ -51,20 +51,20 @@ const markAsRead = (event, list, id) => {
             <div
               v-for="notif in unreadFree"
               :key="notif.id"
-              class="group flex items-center gap-3 rounded-lg border border-zinc-700 bg-zinc-900/60 px-3 py-2.5 transition hover:border-lime-300/40"
+              class="group flex items-center gap-3 rounded-lg border border-line bg-surface/60 px-3 py-2.5 transition hover:border-accent/40"
             >
-              <span class="h-2 w-2 shrink-0 rounded-full bg-lime-400" />
+              <span class="h-2 w-2 shrink-0 rounded-full bg-accent" />
               <RouterLink
                 :to="`/novel/${notif.novelId}/chapter/${notif.novelId}-c1`"
                 class="min-w-0 flex-1"
               >
-                <p class="truncate text-sm text-zinc-200">{{ notif.novelTitle }}</p>
-                <p class="text-xs text-zinc-500">{{ notif.chapter }}</p>
+                <p class="truncate text-sm text-ink-secondary">{{ notif.novelTitle }}</p>
+                <p class="text-xs text-muted-soft">{{ notif.chapter }}</p>
               </RouterLink>
-              <span class="shrink-0 text-xs text-zinc-500">{{ notif.timeAgo }}</span>
+              <span class="shrink-0 text-xs text-muted-soft">{{ notif.timeAgo }}</span>
               <button
                 type="button"
-                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-700 text-zinc-500 opacity-0 transition hover:border-lime-300/50 hover:text-lime-300 group-hover:opacity-100"
+                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line text-muted-soft opacity-0 transition hover:border-accent/50 hover:text-accent-content group-hover:opacity-100"
                 title="Отметить прочитанным"
                 @click="markAsRead($event, freeChapters, notif.id)"
               >
@@ -90,23 +90,25 @@ const markAsRead = (event, list, id) => {
             <div
               v-for="notif in unreadPaid"
               :key="notif.id"
-              class="group flex items-center gap-3 rounded-lg border border-zinc-700 bg-zinc-900/60 px-3 py-2.5 transition hover:border-amber-300/40"
+              class="group flex items-center gap-3 rounded-lg border border-line bg-surface/60 px-3 py-2.5 transition hover:border-amber-400/50"
             >
               <span class="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
               <RouterLink
                 :to="`/novel/${notif.novelId}/chapter/${notif.novelId}-c1`"
                 class="min-w-0 flex-1"
               >
-                <p class="truncate text-sm text-zinc-200">{{ notif.novelTitle }}</p>
-                <p class="text-xs text-zinc-500">{{ notif.chapter }}</p>
+                <p class="truncate text-sm text-ink-secondary">{{ notif.novelTitle }}</p>
+                <p class="text-xs text-muted-soft">{{ notif.chapter }}</p>
               </RouterLink>
-              <span class="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-300">
+              <span
+                class="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-300 light:text-amber-700"
+              >
                 {{ notif.price }}
               </span>
-              <span class="shrink-0 text-xs text-zinc-500">{{ notif.timeAgo }}</span>
+              <span class="shrink-0 text-xs text-muted-soft">{{ notif.timeAgo }}</span>
               <button
                 type="button"
-                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-700 text-zinc-500 opacity-0 transition hover:border-lime-300/50 hover:text-lime-300 group-hover:opacity-100"
+                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line text-muted-soft opacity-0 transition hover:border-accent/50 hover:text-accent-content group-hover:opacity-100"
                 title="Отметить прочитанным"
                 @click="markAsRead($event, paidChapters, notif.id)"
               >
@@ -132,18 +134,18 @@ const markAsRead = (event, list, id) => {
             <div
               v-for="notif in unreadSystem"
               :key="notif.id"
-              class="group rounded-lg border border-zinc-700 bg-zinc-900/60 px-4 py-3 transition"
+              class="group rounded-lg border border-line bg-surface/60 px-4 py-3 transition"
             >
               <div class="flex items-start gap-3">
                 <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-400" />
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium text-zinc-200">{{ notif.title }}</p>
-                  <p class="mt-0.5 text-sm text-zinc-400">{{ notif.text }}</p>
+                  <p class="text-sm font-medium text-ink-secondary">{{ notif.title }}</p>
+                  <p class="mt-0.5 text-sm text-muted">{{ notif.text }}</p>
                 </div>
-                <span class="shrink-0 text-xs text-zinc-500">{{ notif.timeAgo }}</span>
+                <span class="shrink-0 text-xs text-muted-soft">{{ notif.timeAgo }}</span>
                 <button
                   type="button"
-                  class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-700 text-zinc-500 opacity-0 transition hover:border-lime-300/50 hover:text-lime-300 group-hover:opacity-100"
+                  class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line text-muted-soft opacity-0 transition hover:border-accent/50 hover:text-accent-content group-hover:opacity-100"
                   title="Отметить прочитанным"
                   @click="markAsRead($event, systemNotifications, notif.id)"
                 >

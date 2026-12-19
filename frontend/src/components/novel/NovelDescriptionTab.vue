@@ -20,8 +20,8 @@ const props = defineProps({
         :translators="props.novel.translators"
       />
       <div>
-        <h3 class="text-base font-semibold text-white">Описание</h3>
-        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-300">
+        <h3 class="text-base font-semibold text-ink">Описание</h3>
+        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-ink-secondary">
           {{ props.novel.description }}
         </p>
       </div>

@@ -37,30 +37,30 @@ const displayLabel = computed(() => selectedOption.value?.label || props.placeho
 
 const triggerClass = computed(() => {
   if (props.variant === 'green') {
-    return 'border-emerald-300/60 bg-emerald-500/15 text-emerald-100 hover:border-lime-300/70 hover:bg-emerald-400/20'
+    return 'border-success/60 bg-success-surface/15 text-success-content hover:border-accent/70 hover:bg-success-surface/20'
   }
-  return 'border-zinc-700 bg-zinc-800 text-zinc-100 hover:border-zinc-600 hover:bg-zinc-700/80'
+  return 'border-line bg-surface-soft text-ink hover:border-line-strong hover:bg-surface-elevated/80'
 })
 
 const menuClass = computed(() => {
   if (props.variant === 'green') {
-    return 'border-emerald-300/45 bg-zinc-900/95'
+    return 'border-success/45 bg-surface/95'
   }
-  return 'border-zinc-700 bg-zinc-900/95'
+  return 'border-line bg-surface/95'
 })
 
 const itemClass = computed(() => {
   if (props.variant === 'green') {
-    return 'text-zinc-100 hover:bg-emerald-400/20 hover:text-emerald-100'
+    return 'text-ink hover:bg-success-surface/20 hover:text-success-content'
   }
-  return 'text-zinc-100 hover:bg-zinc-800 hover:text-white'
+  return 'text-ink hover:bg-surface-soft hover:text-ink'
 })
 
 const selectedItemClass = computed(() => {
   if (props.variant === 'green') {
-    return 'border-emerald-300/50 bg-emerald-400/20 text-emerald-100'
+    return 'border-success/50 bg-success-surface/20 text-success-content'
   }
-  return 'border-zinc-500/70 bg-zinc-700/80 text-white'
+  return 'border-line-strong/70 bg-surface-elevated/80 text-ink'
 })
 
 const toggleOpen = () => {
@@ -92,16 +92,16 @@ useClickOutside(rootRef, isOpen, close)
     <button
       type="button"
       :class="[
-        'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-lime-300/60',
+        'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-accent/60',
         triggerClass,
       ]"
       :aria-expanded="isOpen"
       @click="toggleOpen"
     >
-      <span :class="selectedOption ? '' : 'text-zinc-400'">{{ displayLabel }}</span>
+      <span :class="selectedOption ? '' : 'text-muted'">{{ displayLabel }}</span>
       <svg
         class="h-4 w-4 shrink-0 transition duration-200"
-        :class="isOpen ? 'rotate-180 text-lime-300' : 'text-zinc-400'"
+        :class="isOpen ? 'rotate-180 text-accent-content' : 'text-muted'"
         viewBox="0 0 20 20"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -137,7 +137,7 @@ useClickOutside(rootRef, isOpen, close)
         <span class="truncate">{{ option.label }}</span>
         <span
           v-if="String(option.value) === normalizedValue"
-          class="ml-2 text-xs font-semibold text-lime-300"
+          class="ml-2 text-xs font-semibold text-accent-content"
         >
           Выбрано
         </span>
@@ -146,7 +146,7 @@ useClickOutside(rootRef, isOpen, close)
       <button
         v-if="props.actionLabel"
         type="button"
-        class="mt-1 flex w-full cursor-pointer items-center justify-center rounded-lg border border-rose-300/45 bg-rose-400/15 px-3 py-2 text-sm font-medium text-rose-200 transition hover:bg-rose-400/25"
+        class="mt-1 flex w-full cursor-pointer items-center justify-center rounded-lg border border-danger/45 bg-danger-surface/15 px-3 py-2 text-sm font-medium text-danger-content transition hover:bg-danger-surface/25"
         @click="handleAction"
       >
         {{ props.actionLabel }}

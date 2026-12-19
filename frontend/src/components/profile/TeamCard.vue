@@ -19,6 +19,6 @@ const props = defineProps({
     >
       {{ props.name.slice(0, 1).toUpperCase() }}
     </div>
-    <span class="text-center text-xs leading-tight text-zinc-300">{{ props.name }}</span>
+    <span class="text-center text-xs leading-tight text-ink-secondary">{{ props.name }}</span>
   </RouterLink>
 </template>

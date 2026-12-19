@@ -12,7 +12,7 @@ const { isSettingsOpen, openSettings, closeSettings } = useProfile()
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-xl font-bold text-white sm:text-2xl">Профиль</h1>
+      <h1 class="text-xl font-bold text-ink sm:text-2xl">Профиль</h1>
       <AppButton variant="neutral" size="sm" @click="openSettings"> Настройки </AppButton>
     </div>
 

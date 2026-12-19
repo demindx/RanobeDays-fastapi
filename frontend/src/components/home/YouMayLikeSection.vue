@@ -33,16 +33,16 @@ const resolvedItems = computed(() =>
         :to="item.href.startsWith('/') ? item.href : undefined"
         :href="item.href.startsWith('/') ? undefined : item.href"
         :class="[
-          'block rounded-xl border border-zinc-700/70 bg-zinc-900/70 p-3 transition hover:bg-zinc-800/70 active:scale-[0.99]',
+          'block rounded-xl border border-line/70 bg-surface/70 p-3 transition card-interactive',
           index % 3 === 0
-            ? 'hover:border-emerald-300/60'
+            ? 'hover:border-success/60'
             : index % 3 === 1
-              ? 'hover:border-lime-300/60'
-              : 'hover:border-green-300/60',
+              ? 'hover:border-accent/60'
+              : 'hover:border-success/60',
         ]"
       >
-        <h3 class="line-clamp-2 text-sm font-semibold text-white">{{ item.title }}</h3>
-        <p class="mt-1 text-xs text-zinc-400">{{ item.genre }} • ★ {{ item.rating }}</p>
+        <h3 class="line-clamp-2 text-sm font-semibold text-ink">{{ item.title }}</h3>
+        <p class="mt-1 text-xs text-muted">{{ item.genre }} • ★ {{ item.rating }}</p>
       </component>
     </div>
   </section>

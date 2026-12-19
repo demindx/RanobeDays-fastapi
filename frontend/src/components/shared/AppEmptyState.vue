@@ -10,7 +10,7 @@ const props = defineProps({
 <template>
   <div
     :class="[
-      'rounded-xl border border-dashed border-zinc-700 bg-zinc-900/50 px-4 text-sm text-zinc-400',
+      'rounded-xl border border-dashed border-line bg-surface/50 px-4 text-sm text-muted',
       props.compact ? 'py-6' : 'py-8',
     ]"
   >

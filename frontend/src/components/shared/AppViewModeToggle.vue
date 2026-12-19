@@ -7,14 +7,14 @@ const emit = defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <div class="flex shrink-0 rounded-lg border border-zinc-700 bg-zinc-800 p-0.5">
+  <div class="flex shrink-0 rounded-lg border border-line bg-surface-soft p-0.5">
     <button
       type="button"
       :class="[
         'cursor-pointer rounded-md px-3 py-1.5 text-xs transition active:scale-95',
         props.modelValue === 'grid'
-          ? 'bg-lime-300 font-semibold text-zinc-900'
-          : 'text-zinc-300 hover:bg-zinc-700',
+          ? 'bg-accent font-semibold text-accent-ink'
+          : 'text-ink-secondary hover:bg-surface-elevated',
       ]"
       @click="emit('update:modelValue', 'grid')"
     >
@@ -25,8 +25,8 @@ const emit = defineEmits(['update:modelValue'])
       :class="[
         'cursor-pointer rounded-md px-3 py-1.5 text-xs transition active:scale-95',
         props.modelValue === 'list'
-          ? 'bg-lime-300 font-semibold text-zinc-900'
-          : 'text-zinc-300 hover:bg-zinc-700',
+          ? 'bg-accent font-semibold text-accent-ink'
+          : 'text-ink-secondary hover:bg-surface-elevated',
       ]"
       @click="emit('update:modelValue', 'list')"
     >

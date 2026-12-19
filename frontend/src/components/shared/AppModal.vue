@@ -12,7 +12,7 @@ const props = defineProps({
   },
   panelClass: {
     type: String,
-    default: 'w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-900 p-4 shadow-2xl sm:p-5',
+    default: 'w-full max-w-md rounded-2xl border border-line bg-surface p-4 shadow-2xl sm:p-5',
   },
 })
 

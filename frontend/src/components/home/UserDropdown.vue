@@ -53,8 +53,8 @@ useClickOutside(rootRef, isOpen, close)
       class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border transition"
       :class="[
         isOpen
-          ? 'border-lime-300/60 ring-2 ring-lime-300/30 bg-emerald-500'
-          : 'border-zinc-700 bg-emerald-500 hover:opacity-90 active:scale-95',
+          ? 'border-accent/60 ring-2 ring-accent/30 bg-emerald-500'
+          : 'border-line bg-emerald-500 hover:opacity-90 active:scale-95',
       ]"
       :aria-label="`Профиль ${props.user?.login || ''}`"
       @click="toggle"
@@ -80,60 +80,60 @@ useClickOutside(rootRef, isOpen, close)
     >
       <div
         v-if="isOpen"
-        class="absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-zinc-700/70 bg-zinc-900/98 shadow-xl shadow-black/40 backdrop-blur"
+        class="absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-line/70 bg-surface/98 shadow-xl shadow-black/40 backdrop-blur"
       >
-        <div class="border-b border-zinc-800 px-4 py-3">
-          <p class="text-sm font-semibold text-white">
+        <div class="border-b border-line-subtle px-4 py-3">
+          <p class="text-sm font-semibold text-ink">
             {{ props.user?.login || 'Пользователь' }}
           </p>
-          <p class="text-xs text-zinc-500">Профиль</p>
+          <p class="text-xs text-muted-soft">Профиль</p>
         </div>
 
         <div class="p-1.5">
           <RouterLink
             to="/profile"
-            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-200 transition hover:bg-zinc-800 hover:text-white"
+            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink"
             @click="close"
           >
-            <NavHomeIcon class="text-zinc-400" />
+            <NavHomeIcon class="text-muted" />
             <span>Профиль</span>
           </RouterLink>
 
           <RouterLink
             to="/bookmarks"
-            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-200 transition hover:bg-zinc-800 hover:text-white"
+            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink"
             @click="close"
           >
-            <NavBookmarkIcon class="text-zinc-400" />
+            <NavBookmarkIcon class="text-muted" />
             <span>Закладки</span>
           </RouterLink>
 
           <button
             type="button"
-            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-200 transition hover:bg-zinc-800 hover:text-white"
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink"
             @click="handleSettings"
           >
-            <SettingsIcon class="text-zinc-400" />
+            <SettingsIcon class="text-muted" />
             <span>Настройки</span>
           </button>
         </div>
 
-        <div class="border-t border-zinc-800 p-1.5">
+        <div class="border-t border-line-subtle p-1.5">
           <button
             type="button"
-            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-200 transition hover:bg-zinc-800 hover:text-white"
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink"
             @click="toggleTheme"
           >
-            <SettingsIcon class="text-zinc-400" />
+            <SettingsIcon class="text-muted" />
             <span>Тема: {{ isDark ? 'Тёмная' : 'Светлая' }}</span>
           </button>
 
           <button
             type="button"
-            class="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-rose-300 transition hover:bg-rose-500/15"
+            class="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-danger-content transition hover:bg-danger-surface/15"
             @click="handleLogout"
           >
-            <LogoutIcon class="text-rose-400" />
+            <LogoutIcon class="text-danger" />
             <span>Выйти</span>
           </button>
         </div>
