@@ -14,7 +14,7 @@ const routeViewKey = (route) => String(route?.name || route?.path || 'route')
 </script>
 
 <template>
-  <main class="min-h-screen bg-zinc-950 text-white flex flex-col">
+  <main class="min-h-screen bg-canvas text-ink flex flex-col">
     <div
       class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 py-4 pb-24 sm:px-4 sm:py-6 md:gap-6 md:px-6 md:py-8 md:pb-8"
     >

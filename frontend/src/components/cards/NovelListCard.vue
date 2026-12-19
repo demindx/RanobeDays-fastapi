@@ -22,7 +22,7 @@ const isInternalLink = computed(() => novelHref.value.startsWith('/'))
     :is="isInternalLink ? RouterLink : 'a'"
     :to="isInternalLink ? novelHref : undefined"
     :href="isInternalLink ? undefined : novelHref"
-    class="grid grid-cols-[74px_minmax(0,1fr)] gap-2.5 rounded-2xl border border-zinc-700/70 bg-zinc-900/70 p-2.5 transition hover:border-lime-300/60 card-interactive min-[360px]:grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[130px_minmax(0,1fr)] sm:gap-3 sm:p-3"
+    class="grid grid-cols-[74px_minmax(0,1fr)] gap-2.5 rounded-2xl border border-line/70 bg-surface/70 p-2.5 transition hover:border-accent/60 card-interactive min-[360px]:grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[130px_minmax(0,1fr)] sm:gap-3 sm:p-3"
   >
     <div
       :class="[
@@ -41,19 +41,19 @@ const isInternalLink = computed(() => novelHref.value.startsWith('/'))
 
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-2">
-        <h3 class="line-clamp-2 text-xs font-semibold text-white min-[360px]:text-sm sm:text-base">
+        <h3 class="line-clamp-2 text-xs font-semibold text-ink min-[360px]:text-sm sm:text-base">
           {{ props.novel.title }}
         </h3>
-        <span class="rounded-full border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-400">{{
+        <span class="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{{
           props.novel.status
         }}</span>
       </div>
 
-      <p class="mt-1 text-xs text-zinc-400">
+      <p class="mt-1 text-xs text-muted">
         {{ props.novel.author }} · {{ props.novel.releaseYear }} · {{ props.novel.ageRating }}
       </p>
 
-      <p class="mt-1.5 line-clamp-2 text-xs text-zinc-300 sm:mt-2 sm:line-clamp-3 sm:text-sm">
+      <p class="mt-1.5 line-clamp-2 text-xs text-ink-secondary sm:mt-2 sm:line-clamp-3 sm:text-sm">
         {{ props.novel.synopsis }}
       </p>
 
@@ -61,11 +61,11 @@ const isInternalLink = computed(() => novelHref.value.startsWith('/'))
         <NovelTags :genres="props.novel.genres" :tags="props.novel.tags" />
       </div>
 
-      <p class="mt-2 hidden text-xs text-zinc-400 min-[380px]:block">
+      <p class="mt-2 hidden text-xs text-muted min-[380px]:block">
         Оригинал: {{ props.novel.originalLanguage }} · Перевод:
         {{ props.novel.translationLanguage }}
       </p>
-      <p class="mt-1 text-xs text-zinc-400">
+      <p class="mt-1 text-xs text-muted">
         ★ {{ props.novel.rating }} · {{ props.novel.chapters }} глав
       </p>
     </div>

@@ -31,11 +31,11 @@ const activeCount = computed(() => {
       class="flex w-full cursor-pointer items-center justify-between gap-2 py-1 text-left"
       @click="toggleOpen"
     >
-      <span class="text-sm text-zinc-300">Год выпуска</span>
+      <span class="text-sm text-ink-secondary">Год выпуска</span>
       <div class="flex items-center gap-2">
-        <span v-if="activeCount" class="text-[11px] text-zinc-500">{{ activeCount }}</span>
+        <span v-if="activeCount" class="text-[11px] text-muted-soft">{{ activeCount }}</span>
         <svg
-          :class="['h-3 w-3 text-zinc-600 transition-transform', open ? 'rotate-90' : '']"
+          :class="['h-3 w-3 text-muted-soft transition-transform', open ? 'rotate-90' : '']"
           viewBox="0 0 12 12"
           fill="none"
         >
@@ -51,7 +51,7 @@ const activeCount = computed(() => {
 
     <div v-if="open" class="mt-2 grid grid-cols-2 gap-2">
       <div>
-        <label class="mb-1 block text-xs text-zinc-500">От</label>
+        <label class="mb-1 block text-xs text-muted-soft">От</label>
         <input
           :value="props.filterState.from"
           type="number"
@@ -59,12 +59,12 @@ const activeCount = computed(() => {
           placeholder="2020"
           min="1900"
           max="2100"
-          class="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-2.5 py-1.5 text-xs text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-zinc-600"
+          class="year-number-input w-full rounded-lg border border-line bg-surface-soft/50 px-2.5 py-1.5 text-xs text-ink-secondary outline-none transition placeholder:text-muted-soft focus:border-line-strong"
           @input="emit('change', 'from', $event.target.value)"
         />
       </div>
       <div>
-        <label class="mb-1 block text-xs text-zinc-500">До</label>
+        <label class="mb-1 block text-xs text-muted-soft">До</label>
         <input
           :value="props.filterState.to"
           type="number"
@@ -72,7 +72,7 @@ const activeCount = computed(() => {
           placeholder="2025"
           min="1900"
           max="2100"
-          class="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-2.5 py-1.5 text-xs text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-zinc-600"
+          class="year-number-input w-full rounded-lg border border-line bg-surface-soft/50 px-2.5 py-1.5 text-xs text-ink-secondary outline-none transition placeholder:text-muted-soft focus:border-line-strong"
           @input="emit('change', 'to', $event.target.value)"
         />
       </div>

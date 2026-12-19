@@ -21,7 +21,7 @@ const isInternalLink = computed(() => novelHref.value.startsWith('/'))
     :is="isInternalLink ? RouterLink : 'a'"
     :to="isInternalLink ? novelHref : undefined"
     :href="isInternalLink ? undefined : novelHref"
-    class="block w-[58vw] max-w-44 shrink-0 snap-start cursor-pointer rounded-2xl border border-zinc-700/70 bg-zinc-900/70 p-2.5 transition hover:border-lime-300/60 card-interactive sm:w-56 sm:max-w-56 sm:p-3"
+    class="block w-[58vw] max-w-44 shrink-0 snap-start cursor-pointer rounded-2xl border border-line/70 bg-surface/70 p-2.5 transition hover:border-accent/60 card-interactive sm:w-56 sm:max-w-56 sm:p-3"
   >
     <div
       :class="[
@@ -39,11 +39,11 @@ const isInternalLink = computed(() => novelHref.value.startsWith('/'))
     </div>
 
     <div class="mt-3">
-      <h3 class="line-clamp-2 text-sm font-semibold text-white">{{ props.novel.title }}</h3>
-      <p class="mt-1 text-xs text-zinc-400">{{ props.novel.genre }}</p>
+      <h3 class="line-clamp-2 text-sm font-semibold text-ink">{{ props.novel.title }}</h3>
+      <p class="mt-1 text-xs text-muted">{{ props.novel.genre }}</p>
     </div>
 
-    <div class="mt-3 flex items-center justify-between text-xs text-zinc-300">
+    <div class="mt-3 flex items-center justify-between text-xs text-ink-secondary">
       <span>{{ props.novel.chapter }}</span>
       <span>★ {{ props.novel.rating }}</span>
     </div>

@@ -8,8 +8,8 @@ defineProps({
 </script>
 
 <template>
-  <div class="flex items-center justify-center gap-2 py-10 text-sm text-zinc-500">
-    <span class="h-4 w-4 animate-spin rounded-full border-2 border-zinc-600 border-t-lime-400" />
+  <div class="flex items-center justify-center gap-2 py-10 text-sm text-muted">
+    <span class="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
     <span>{{ label }}</span>
   </div>
 </template>

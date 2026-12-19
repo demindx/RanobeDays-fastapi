@@ -39,7 +39,7 @@ const mappedNovels = computed(() => (activeBookmark.value?.novels || []).map(map
 </script>
 
 <template>
-  <div class="rounded-2xl border border-zinc-700/70 bg-zinc-900/80">
+  <div class="rounded-2xl border border-line/70 bg-surface/80">
     <AppTabs v-model:model-value="activeTab" :tabs="tabs" />
 
     <div class="p-4 sm:p-6">
@@ -101,15 +101,15 @@ const mappedNovels = computed(() => (activeBookmark.value?.novels || []).map(map
           <div
             v-for="comment in comments"
             :key="comment.id"
-            class="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-3"
+            class="rounded-lg border border-line-subtle bg-surface/50 px-4 py-3"
           >
-            <div class="mb-1 flex items-center gap-2 text-xs text-zinc-500">
+            <div class="mb-1 flex items-center gap-2 text-xs text-muted-soft">
               <span>{{ new Date(comment.date).toLocaleDateString('ru-RU') }}</span>
-              <span class="text-zinc-600">•</span>
-              <span class="text-lime-400">{{ comment.novelTitle }}</span>
+              <span class="text-muted-soft">•</span>
+              <span class="text-accent-content">{{ comment.novelTitle }}</span>
             </div>
-            <p class="text-sm leading-relaxed text-zinc-300">{{ comment.text }}</p>
-            <div class="mt-2 flex items-center gap-1 text-xs text-zinc-500">
+            <p class="text-sm leading-relaxed text-ink-secondary">{{ comment.text }}</p>
+            <div class="mt-2 flex items-center gap-1 text-xs text-muted-soft">
               <HeartIcon />
               {{ comment.likes }}
             </div>

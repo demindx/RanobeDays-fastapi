@@ -17,7 +17,7 @@ const props = defineProps({
 
 <template>
   <AppPanel as="section" class="rounded-2xl space-y-3">
-    <h3 class="text-base font-semibold text-white">Главы</h3>
+    <h3 class="text-base font-semibold text-ink">Главы</h3>
 
     <AppEmptyState v-if="!props.chapters.length" compact> Глав пока нет. </AppEmptyState>
 
@@ -29,19 +29,19 @@ const props = defineProps({
         :class="[
           'flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-left transition card-interactive',
           chapter.isRead
-            ? 'border-emerald-300/35 bg-emerald-400/10 hover:bg-emerald-400/15'
-            : 'border-zinc-700 bg-zinc-800/60 hover:bg-zinc-800',
+            ? 'border-success/35 bg-success-surface/10 hover:bg-success-surface/15'
+            : 'border-line bg-surface-soft/60 hover:bg-surface-soft',
         ]"
       >
         <div class="min-w-0">
-          <p class="truncate text-sm font-medium text-zinc-200">
+          <p class="truncate text-sm font-medium text-ink-secondary">
             Глава {{ chapter.number }} — {{ chapter.title }}
           </p>
-          <p class="text-xs text-zinc-500">{{ chapter.publishedAt }}</p>
+          <p class="text-xs text-muted-soft">{{ chapter.publishedAt }}</p>
         </div>
         <span
           class="ml-2 shrink-0 text-xs"
-          :class="chapter.isRead ? 'text-emerald-300' : 'text-zinc-400'"
+          :class="chapter.isRead ? 'text-success-content' : 'text-muted'"
         >
           {{ chapter.isRead ? 'Прочитано' : 'Новая' }}
         </span>

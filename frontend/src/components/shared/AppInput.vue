@@ -21,7 +21,7 @@ const handleInput = (event) => {
 <template>
   <input
     :value="props.modelValue ?? props.value"
-    class="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white outline-none transition focus:border-lime-300"
+    class="w-full rounded-lg border border-line bg-surface-soft px-3 py-2 text-sm text-ink outline-none transition focus:border-accent"
     v-bind="$attrs"
     @input="handleInput"
   />

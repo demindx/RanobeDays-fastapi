@@ -12,7 +12,7 @@ const emit = defineEmits(['change'])
 </script>
 
 <template>
-  <div class="flex gap-2 rounded-xl border border-zinc-700/70 bg-zinc-900/70 p-2">
+  <div class="flex gap-2 rounded-xl border border-line/70 bg-surface/70 p-2">
     <AppButton
       :variant="props.activeTab === 'description' ? 'primary' : 'neutral'"
       size="sm"

@@ -59,8 +59,8 @@ const currentTabComponent = computed(() =>
 
       <template #content>
         <div class="space-y-3">
-          <div class="rounded-2xl border border-zinc-700/70 bg-zinc-900/70 p-3 sm:p-4">
-            <h1 class="text-xl font-semibold text-white sm:text-2xl">{{ novel.title }}</h1>
+          <div class="rounded-2xl border border-line/70 bg-surface/70 p-3 sm:p-4">
+            <h1 class="text-xl font-semibold text-ink sm:text-2xl">{{ novel.title }}</h1>
           </div>
 
           <NovelTabs :active-tab="activeTab" @change="setActiveTab" />

@@ -28,8 +28,8 @@ const emit = defineEmits(['update:viewMode', 'toggle-filters'])
 <template>
   <AppPanel class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-lg font-semibold text-white">Каталог новел</h1>
-      <p class="text-xs text-zinc-400">
+      <h1 class="text-lg font-semibold text-ink">Каталог новел</h1>
+      <p class="text-xs text-muted">
         Найдено: {{ props.total }}
         <span v-if="props.activeFilters"> · Активных фильтров: {{ props.activeFilters }}</span>
       </p>

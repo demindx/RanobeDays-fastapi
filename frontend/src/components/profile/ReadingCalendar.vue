@@ -51,30 +51,30 @@ const monthLabels = computed(() => {
 const totalChapters = computed(() => calendar.value.reduce((sum, d) => sum + d.count, 0))
 
 const getColor = (count) => {
-  if (count === 0) return 'bg-zinc-800'
-  if (count <= 2) return 'bg-emerald-900/70'
-  if (count <= 5) return 'bg-emerald-700/80'
+  if (count === 0) return 'bg-surface-soft'
+  if (count <= 2) return 'bg-emerald-900/70 light:bg-emerald-200'
+  if (count <= 5) return 'bg-emerald-700/80 light:bg-emerald-400'
   if (count <= 8) return 'bg-emerald-500'
-  return 'bg-emerald-300'
+  return 'bg-emerald-300 light:bg-emerald-700'
 }
 </script>
 
 <template>
   <div
-    class="flex flex-col justify-center rounded-2xl border border-zinc-700/70 bg-zinc-900/80 px-4 py-5 sm:px-6"
+    class="flex flex-col justify-center rounded-2xl border border-line/70 bg-surface/80 px-4 py-5 sm:px-6"
   >
     <div class="mb-3 flex items-center justify-between">
       <div>
-        <h3 class="text-base font-semibold text-white">Активность чтения</h3>
-        <p class="text-sm text-zinc-400">{{ totalChapters }} глав за последние 4 месяца</p>
+        <h3 class="text-base font-semibold text-ink">Активность чтения</h3>
+        <p class="text-sm text-muted">{{ totalChapters }} глав за последние 4 месяца</p>
       </div>
-      <div class="hidden items-center gap-1 text-xs text-zinc-500 sm:flex">
+      <div class="hidden items-center gap-1 text-xs text-muted-soft sm:flex">
         <span>Меньше</span>
-        <span class="h-3 w-3 rounded-sm bg-zinc-800" />
-        <span class="h-3 w-3 rounded-sm bg-emerald-900/70" />
-        <span class="h-3 w-3 rounded-sm bg-emerald-700/80" />
+        <span class="h-3 w-3 rounded-sm bg-surface-soft" />
+        <span class="h-3 w-3 rounded-sm bg-emerald-900/70 light:bg-emerald-200" />
+        <span class="h-3 w-3 rounded-sm bg-emerald-700/80 light:bg-emerald-400" />
         <span class="h-3 w-3 rounded-sm bg-emerald-500" />
-        <span class="h-3 w-3 rounded-sm bg-emerald-300" />
+        <span class="h-3 w-3 rounded-sm bg-emerald-300 light:bg-emerald-700" />
         <span>Больше</span>
       </div>
     </div>
@@ -85,7 +85,7 @@ const getColor = (count) => {
           <span
             v-for="(day, idx) in DAYS"
             :key="day"
-            :class="['text-[10px] leading-3 text-zinc-600', idx % 2 === 1 ? 'invisible' : '']"
+            :class="['text-[10px] leading-3 text-muted-soft', idx % 2 === 1 ? 'invisible' : '']"
             style="height: 12px"
           >
             {{ day }}
@@ -93,7 +93,7 @@ const getColor = (count) => {
         </div>
 
         <div>
-          <div class="mb-1 flex text-[10px] text-zinc-600" style="height: 16px">
+          <div class="mb-1 flex text-[10px] text-muted-soft" style="height: 16px">
             <template v-for="(label, idx) in monthLabels" :key="label.month">
               <span
                 :style="{

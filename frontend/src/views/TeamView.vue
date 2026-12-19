@@ -15,11 +15,13 @@ const { team, members, novels, tabs, activeTab, loading, error, roleLabel } = us
 
 const roleBadgeClass = (role) => {
   const map = {
-    creator: 'border-emerald-300/40 bg-emerald-400/15 text-emerald-200',
-    manager: 'border-blue-300/40 bg-blue-400/15 text-blue-200',
-    translator: 'border-violet-300/40 bg-violet-400/15 text-violet-200',
+    creator: 'border-success/40 bg-success-surface/15 text-success-content',
+    manager:
+      'border-blue-300/40 bg-blue-400/15 text-blue-200 light:border-blue-500/40 light:text-blue-800',
+    translator:
+      'border-violet-300/40 bg-violet-400/15 text-violet-200 light:border-violet-500/40 light:text-violet-800',
   }
-  return map[role] || 'border-zinc-600 bg-zinc-800 text-zinc-200'
+  return map[role] || 'border-line-strong bg-surface-soft text-ink-secondary'
 }
 </script>
 
@@ -44,15 +46,15 @@ const roleBadgeClass = (role) => {
           </div>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <h1 class="text-xl font-semibold text-white sm:text-2xl">{{ team.name }}</h1>
+              <h1 class="text-xl font-semibold text-ink sm:text-2xl">{{ team.name }}</h1>
               <span
-                class="rounded-full border border-zinc-600 bg-zinc-800 px-2.5 py-0.5 text-xs text-zinc-300"
+                class="rounded-full border border-line-strong bg-surface-soft px-2.5 py-0.5 text-xs text-ink-secondary"
               >
                 {{ team.typeLabel }}
               </span>
             </div>
-            <p class="mt-1 text-sm text-zinc-400">{{ team.shortDescription }}</p>
-            <p class="mt-2 text-xs text-zinc-500">
+            <p class="mt-1 text-sm text-muted">{{ team.shortDescription }}</p>
+            <p class="mt-2 text-xs text-muted-soft">
               {{ team.stats.membersCount }} участников · {{ team.stats.novelsCount }} новелл ·
               {{ team.stats.chaptersTotal }} глав
             </p>
@@ -66,11 +68,11 @@ const roleBadgeClass = (role) => {
         <template v-if="activeTab === 'about'">
           <div key="about" class="mt-3 space-y-3">
             <AppPanel as="section" class="rounded-2xl space-y-3">
-              <h3 class="text-base font-semibold text-white">О команде</h3>
-              <p class="whitespace-pre-line text-sm leading-6 text-zinc-300">
+              <h3 class="text-base font-semibold text-ink">О команде</h3>
+              <p class="whitespace-pre-line text-sm leading-6 text-ink-secondary">
                 {{ team.description }}
               </p>
-              <div class="flex flex-wrap gap-4 text-xs text-zinc-500">
+              <div class="flex flex-wrap gap-4 text-xs text-muted-soft">
                 <span>Создана: {{ team.createdAt }}</span>
                 <span>Тип: {{ team.typeLabel }}</span>
               </div>
@@ -87,7 +89,7 @@ const roleBadgeClass = (role) => {
               <div
                 v-for="member in members"
                 :key="member.id"
-                class="flex flex-col items-center gap-2 rounded-2xl border border-zinc-700/70 bg-zinc-900/70 p-4"
+                class="flex flex-col items-center gap-2 rounded-2xl border border-line/70 bg-surface/70 p-4"
               >
                 <div
                   class="flex h-14 w-14 items-center justify-center rounded-full text-lg font-bold text-white shadow-md"
@@ -95,7 +97,7 @@ const roleBadgeClass = (role) => {
                 >
                   {{ member.nickname.slice(0, 1).toUpperCase() }}
                 </div>
-                <span class="text-sm font-medium text-white">{{ member.nickname }}</span>
+                <span class="text-sm font-medium text-ink">{{ member.nickname }}</span>
                 <span
                   class="rounded-full border px-2 py-0.5 text-[11px]"
                   :class="roleBadgeClass(member.role)"

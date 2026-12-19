@@ -66,11 +66,11 @@ const handleClick = (option) => {
       class="flex w-full cursor-pointer items-center justify-between gap-2 py-1 text-left"
       @click="toggleOpen"
     >
-      <span class="text-sm text-zinc-300">{{ props.title }}</span>
+      <span class="text-sm text-ink-secondary">{{ props.title }}</span>
       <div class="flex items-center gap-2">
-        <span v-if="totalActive" class="text-[11px] text-zinc-500">{{ totalActive }}</span>
+        <span v-if="totalActive" class="text-[11px] text-muted-soft">{{ totalActive }}</span>
         <svg
-          :class="['h-3 w-3 text-zinc-600 transition-transform', open ? 'rotate-90' : '']"
+          :class="['h-3 w-3 text-muted-soft transition-transform', open ? 'rotate-90' : '']"
           viewBox="0 0 12 12"
           fill="none"
         >
@@ -90,7 +90,7 @@ const handleClick = (option) => {
         v-model="query"
         type="text"
         placeholder="Поиск..."
-        class="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-2.5 py-1.5 text-xs text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-zinc-600"
+        class="w-full rounded-lg border border-line bg-surface-soft/50 px-2.5 py-1.5 text-xs text-ink-secondary outline-none transition placeholder:text-muted-soft focus:border-line-strong"
       />
 
       <div class="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
@@ -101,10 +101,10 @@ const handleClick = (option) => {
           :class="[
             'rounded-md border px-2.5 py-1 text-xs transition active:scale-95',
             pillState(option) === 'include'
-              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+              ? 'border-success/40 bg-success-surface/15 text-success-content'
               : pillState(option) === 'exclude'
-                ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-                : 'border-zinc-700 bg-zinc-800/50 text-zinc-400 hover:border-zinc-600 hover:text-zinc-300',
+                ? 'border-danger/40 bg-danger-surface/15 text-danger-content'
+                : 'border-line bg-surface-soft/50 text-muted hover:border-line-strong hover:text-ink-secondary',
           ]"
           @click="handleClick(option)"
         >

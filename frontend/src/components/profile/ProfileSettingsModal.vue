@@ -116,23 +116,23 @@ const handleClose = () => {
   <AppModal
     :open="props.open"
     container-class="flex items-end justify-center px-3 py-3 sm:items-center sm:px-4 sm:py-6"
-    panel-class="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-900 p-4 shadow-2xl sm:p-5"
+    panel-class="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-2xl sm:p-5"
     @close="handleClose"
   >
     <div class="mb-4 flex items-center justify-between gap-3">
-      <h3 class="text-base font-semibold text-white sm:text-lg">Настройки</h3>
+      <h3 class="text-base font-semibold text-ink sm:text-lg">Настройки</h3>
       <AppButton variant="neutral" size="sm" @click="handleClose"> Закрыть </AppButton>
     </div>
 
     <AppTabs v-model="activeTab" :tabs="tabs" />
 
-    <p v-if="error" class="mt-4 text-sm text-red-400">{{ error }}</p>
-    <p v-if="success" class="mt-4 text-sm text-lime-300">{{ success }}</p>
+    <p v-if="error" class="mt-4 text-sm text-danger-content">{{ error }}</p>
+    <p v-if="success" class="mt-4 text-sm text-accent-content">{{ success }}</p>
 
     <!-- Профиль -->
     <div v-if="activeTab === 'profile'" class="mt-5 space-y-5">
       <div>
-        <label class="mb-2 block text-sm text-zinc-400">Аватар</label>
+        <label class="mb-2 block text-sm text-muted">Аватар</label>
         <div class="flex items-center gap-4">
           <div
             class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-bold text-white"
@@ -170,7 +170,7 @@ const handleClose = () => {
       </div>
 
       <div>
-        <label class="mb-2 block text-sm text-zinc-400">Никнейм</label>
+        <label class="mb-2 block text-sm text-muted">Никнейм</label>
         <AppInput v-model="nickname" type="text" />
       </div>
 
@@ -182,13 +182,11 @@ const handleClose = () => {
     <!-- Контент -->
     <div v-if="activeTab === 'content'" class="mt-5 space-y-6">
       <div
-        class="flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-800/50 p-3"
+        class="flex items-center justify-between rounded-lg border border-line bg-surface-soft/50 p-3"
       >
         <div>
-          <p class="text-sm font-medium text-white">Скрывать 18+ контент</p>
-          <p class="text-xs text-zinc-400">
-            Новеллы с возрастным рейтингом 18+ не будут отображаться
-          </p>
+          <p class="text-sm font-medium text-ink">Скрывать 18+ контент</p>
+          <p class="text-xs text-muted">Новеллы с возрастным рейтингом 18+ не будут отображаться</p>
         </div>
         <button
           type="button"
@@ -196,7 +194,7 @@ const handleClose = () => {
           :aria-checked="hideAdultContent"
           :class="[
             'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
-            hideAdultContent ? 'bg-lime-500' : 'bg-zinc-600',
+            hideAdultContent ? 'bg-lime-500' : 'bg-line-strong',
           ]"
           @click="toggleAdultContent"
         >
@@ -210,8 +208,8 @@ const handleClose = () => {
       </div>
 
       <div>
-        <label class="mb-2 block text-sm font-medium text-zinc-400">Чёрный список жанров</label>
-        <p class="mb-2 text-xs text-zinc-500">Выбранные жанры будут скрыты из каталога</p>
+        <label class="mb-2 block text-sm font-medium text-muted">Чёрный список жанров</label>
+        <p class="mb-2 text-xs text-muted-soft">Выбранные жанры будут скрыты из каталога</p>
         <div class="flex flex-wrap gap-1.5">
           <button
             v-for="genre in genres"
@@ -220,8 +218,8 @@ const handleClose = () => {
             :class="[
               'rounded-md border px-2.5 py-1 text-xs transition',
               isGenreBlacklisted(genre)
-                ? 'border-rose-500/50 bg-rose-500/20 text-rose-300'
-                : 'border-zinc-700 text-zinc-400 hover:border-zinc-600 hover:text-zinc-300',
+                ? 'border-danger/50 bg-danger-surface/20 text-danger-content'
+                : 'border-line text-muted hover:border-line-strong hover:text-ink-secondary',
             ]"
             @click="toggleGenreBlacklist(genre)"
           >
@@ -231,8 +229,8 @@ const handleClose = () => {
       </div>
 
       <div>
-        <label class="mb-2 block text-sm font-medium text-zinc-400">Чёрный список тегов</label>
-        <p class="mb-2 text-xs text-zinc-500">Выбранные теги будут скрыты из каталога</p>
+        <label class="mb-2 block text-sm font-medium text-muted">Чёрный список тегов</label>
+        <p class="mb-2 text-xs text-muted-soft">Выбранные теги будут скрыты из каталога</p>
         <div class="flex flex-wrap gap-1.5">
           <button
             v-for="tag in tags"
@@ -241,8 +239,8 @@ const handleClose = () => {
             :class="[
               'rounded-md border px-2.5 py-1 text-xs transition',
               isTagBlacklisted(tag)
-                ? 'border-rose-500/50 bg-rose-500/20 text-rose-300'
-                : 'border-zinc-700 text-zinc-400 hover:border-zinc-600 hover:text-zinc-300',
+                ? 'border-danger/50 bg-danger-surface/20 text-danger-content'
+                : 'border-line text-muted hover:border-line-strong hover:text-ink-secondary',
             ]"
             @click="toggleTagBlacklist(tag)"
           >
@@ -255,22 +253,22 @@ const handleClose = () => {
     <!-- Аккаунт -->
     <div v-if="activeTab === 'account'" class="mt-5 space-y-6">
       <div>
-        <label class="mb-2 block text-sm text-zinc-400">Email</label>
+        <label class="mb-2 block text-sm text-muted">Email</label>
         <AppInput v-model="email" type="email" placeholder="email@example.com" />
         <div class="mt-3 flex justify-end">
           <AppButton variant="primary" @click="handleSaveEmail"> Сменить email </AppButton>
         </div>
       </div>
 
-      <div class="border-t border-zinc-800 pt-5">
-        <label class="mb-2 block text-sm text-zinc-400">Сменить пароль</label>
+      <div class="border-t border-line-subtle pt-5">
+        <label class="mb-2 block text-sm text-muted">Сменить пароль</label>
         <div class="space-y-3">
           <div>
-            <label class="mb-1 block text-xs text-zinc-500">Текущий пароль</label>
+            <label class="mb-1 block text-xs text-muted-soft">Текущий пароль</label>
             <AppInput v-model="currentPassword" type="password" placeholder="••••••" />
           </div>
           <div>
-            <label class="mb-1 block text-xs text-zinc-500">Новый пароль</label>
+            <label class="mb-1 block text-xs text-muted-soft">Новый пароль</label>
             <AppInput v-model="newPassword" type="password" placeholder="Минимум 6 символов" />
           </div>
         </div>

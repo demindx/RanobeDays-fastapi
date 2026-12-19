@@ -55,14 +55,16 @@ watch(
 </script>
 
 <template>
-  <div ref="barRef" class="relative flex overflow-x-auto border-b border-zinc-800">
+  <div ref="barRef" class="relative flex overflow-x-auto border-b border-line-subtle">
     <button
       v-for="tab in props.tabs"
       :key="tab.key"
       type="button"
       :class="[
         'shrink-0 px-5 py-3 text-sm font-medium transition-colors',
-        tab.key === props.modelValue ? 'text-lime-300' : 'text-zinc-400 hover:text-zinc-200',
+        tab.key === props.modelValue
+          ? 'text-accent-content'
+          : 'text-muted hover:text-ink-secondary',
       ]"
       @click="select(tab.key)"
     >
@@ -73,8 +75,8 @@ watch(
           class="ml-1.5 rounded-full px-1.5 py-0.5 text-xs"
           :class="
             tab.key === props.modelValue
-              ? 'bg-lime-300/15 text-lime-300'
-              : 'bg-zinc-800 text-zinc-500'
+              ? 'bg-accent/15 text-accent-content'
+              : 'bg-surface-soft text-muted'
           "
         >
           {{ tab.count }}
@@ -83,7 +85,7 @@ watch(
     </button>
 
     <span
-      class="absolute bottom-0 h-0.5 rounded-full bg-lime-300 transition-all duration-300 ease-out"
+      class="absolute bottom-0 h-0.5 rounded-full bg-accent transition-all duration-300 ease-out"
       :style="{
         left: indicatorLeft + 'px',
         width: indicatorWidth + 'px',

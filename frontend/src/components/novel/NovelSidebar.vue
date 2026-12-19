@@ -56,7 +56,7 @@ const readHref = computed(() => {
     </div>
 
     <div class="mt-4 space-y-2">
-      <p class="text-xs font-medium uppercase tracking-wide text-emerald-300">
+      <p class="text-xs font-medium uppercase tracking-wide text-success-content">
         Добавить в закладку
       </p>
       <AppSelect
@@ -75,7 +75,7 @@ const readHref = computed(() => {
     </AppButton>
 
     <div class="mt-4">
-      <p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-zinc-400">Оценить</p>
+      <p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted">Оценить</p>
       <div class="flex items-center gap-1.5">
         <div class="flex items-center">
           <button
@@ -83,25 +83,26 @@ const readHref = computed(() => {
             :key="n"
             type="button"
             class="cursor-pointer text-lg leading-none transition hover:scale-110 active:scale-90"
-            :class="n <= props.userRating ? 'text-amber-400' : 'text-zinc-600'"
+            :class="n <= props.userRating ? 'text-amber-400' : 'text-muted-soft'"
             @click="emit('update-rating', n === props.userRating ? 0 : n)"
           >
             {{ n <= props.userRating ? '★' : '☆' }}
           </button>
         </div>
-        <span class="text-xs text-zinc-500"> ★ {{ props.novel.rating || '—' }} </span>
-        <span v-if="props.userRating" class="text-xs text-zinc-500">
+        <span class="text-xs text-muted-soft"> ★ {{ props.novel.rating || '—' }} </span>
+        <span v-if="props.userRating" class="text-xs text-muted-soft">
           · Ваша {{ props.userRating }}
         </span>
       </div>
     </div>
 
-    <div class="mt-3 rounded-xl border border-zinc-700/70 bg-zinc-800/60 p-3">
-      <p class="text-xs text-zinc-400">
-        Статус: <span class="font-medium text-zinc-200">{{ props.novel.status }}</span>
+    <div class="mt-3 rounded-xl border border-line/70 bg-surface-soft/60 p-3">
+      <p class="text-xs text-muted">
+        Статус: <span class="font-medium text-ink-secondary">{{ props.novel.status }}</span>
       </p>
-      <p class="mt-1 text-xs text-zinc-400">
-        Год выпуска: <span class="font-medium text-zinc-200">{{ props.novel.releaseYear }}</span>
+      <p class="mt-1 text-xs text-muted">
+        Год выпуска:
+        <span class="font-medium text-ink-secondary">{{ props.novel.releaseYear }}</span>
       </p>
     </div>
   </AppPanel>

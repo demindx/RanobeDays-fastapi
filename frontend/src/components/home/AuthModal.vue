@@ -110,10 +110,10 @@ watch(
 <template>
   <AppModal :open="props.open" @close="emit('close')">
     <div class="mb-4 flex items-center justify-between gap-3">
-      <h3 class="text-base font-semibold text-white sm:text-lg">
+      <h3 class="text-base font-semibold text-ink sm:text-lg">
         {{ mode === 'login' ? 'Войти в аккаунт' : 'Регистрация' }}
       </h3>
-      <AppButton variant="neutral" size="sm" class="shrink-0 text-zinc-300" @click="emit('close')">
+      <AppButton variant="neutral" size="sm" class="shrink-0" @click="emit('close')">
         Закрыть
       </AppButton>
     </div>
@@ -137,7 +137,7 @@ watch(
           placeholder="Пароль"
           @input="loginError = ''"
         />
-        <p v-if="loginError" class="text-xs text-red-400">{{ loginError }}</p>
+        <p v-if="loginError" class="text-xs text-danger-content">{{ loginError }}</p>
         <AppButton
           type="submit"
           variant="primary"
@@ -162,7 +162,7 @@ watch(
             v-model="registerForm.email"
             type="text"
             placeholder="Почта"
-            :class="registerErrors.email ? 'border-red-400 focus:border-red-400' : ''"
+            :class="registerErrors.email ? 'border-danger focus:border-danger' : ''"
             @focus="isEmailFocused = true"
             @blur="handleRegisterEmailBlur"
             @input="handleRegisterEmailInput"
@@ -180,7 +180,7 @@ watch(
           type="password"
           placeholder="Повторите пароль"
         />
-        <p v-if="registerError" class="text-xs text-red-400">{{ registerError }}</p>
+        <p v-if="registerError" class="text-xs text-danger-content">{{ registerError }}</p>
         <AppButton
           type="submit"
           variant="primary"
@@ -193,10 +193,10 @@ watch(
       </form>
     </AppSectionSwitchTransition>
 
-    <div class="mt-4 border-t border-zinc-800 pt-4 text-center">
+    <div class="mt-4 border-t border-line-subtle pt-4 text-center">
       <AppButton
         variant="neutral"
-        class="text-sm text-zinc-300"
+        class="text-sm"
         @click="mode = mode === 'login' ? 'register' : 'login'"
       >
         {{ mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти' }}

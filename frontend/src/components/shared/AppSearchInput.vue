@@ -29,11 +29,11 @@ const submit = () => {
       v-model="query"
       type="text"
       placeholder="Поиск новел..."
-      class="w-full rounded-lg border border-zinc-700 bg-zinc-800 py-2 pl-3 pr-10 text-sm text-white outline-none transition focus:border-emerald-300"
+      class="w-full rounded-lg border border-line bg-surface-soft py-2 pl-3 pr-10 text-sm text-ink outline-none transition focus:border-success"
       @keyup.enter="submit"
     />
     <SearchIcon
-      class="pointer-events-none absolute right-2 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-300 [&>svg>path]:fill-current"
+      class="pointer-events-none absolute right-2 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-secondary [&>svg>path]:fill-current"
     />
   </div>
 </template>

@@ -23,7 +23,7 @@ const isInternalLink = computed(() => novelHref.value.startsWith('/'))
     :is="isInternalLink ? RouterLink : 'a'"
     :to="isInternalLink ? novelHref : undefined"
     :href="isInternalLink ? undefined : novelHref"
-    class="flex h-full flex-col rounded-xl border border-zinc-700/70 bg-zinc-900/70 p-2.5 transition hover:border-lime-300/60 card-interactive sm:rounded-2xl sm:p-3"
+    class="flex h-full flex-col rounded-xl border border-line/70 bg-surface/70 p-2.5 transition hover:border-accent/60 card-interactive sm:rounded-2xl sm:p-3"
   >
     <div
       :class="[
@@ -41,10 +41,10 @@ const isInternalLink = computed(() => novelHref.value.startsWith('/'))
     </div>
 
     <div class="mt-2 min-h-[2.6rem]">
-      <h3 class="line-clamp-2 text-sm font-semibold text-white">{{ props.item.title }}</h3>
+      <h3 class="line-clamp-2 text-sm font-semibold text-ink">{{ props.item.title }}</h3>
     </div>
-    <p class="mt-1 truncate text-xs text-zinc-400">{{ props.item.author }}</p>
-    <div class="mt-2 flex items-center justify-between text-xs text-zinc-300">
+    <p class="mt-1 truncate text-xs text-muted">{{ props.item.author }}</p>
+    <div class="mt-2 flex items-center justify-between text-xs text-ink-secondary">
       <span>{{ props.item.chapterLabel }}</span>
       <span>★ {{ props.item.rating }}</span>
     </div>
