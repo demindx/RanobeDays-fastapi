@@ -55,7 +55,7 @@ const markAsRead = (event, list, id) => {
             >
               <span class="h-2 w-2 shrink-0 rounded-full bg-accent" />
               <RouterLink
-                :to="`/novel/${notif.novelId}/chapter/${notif.novelId}-c1`"
+                :to="`/novel/${notif.novelId}/chapter/${notif.chapterId}`"
                 class="min-w-0 flex-1"
               >
                 <p class="truncate text-sm text-ink-secondary">{{ notif.novelTitle }}</p>
@@ -94,7 +94,7 @@ const markAsRead = (event, list, id) => {
             >
               <span class="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
               <RouterLink
-                :to="`/novel/${notif.novelId}/chapter/${notif.novelId}-c1`"
+                :to="`/novel/${notif.novelId}/chapter/${notif.chapterId}`"
                 class="min-w-0 flex-1"
               >
                 <p class="truncate text-sm text-ink-secondary">{{ notif.novelTitle }}</p>

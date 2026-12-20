@@ -2,6 +2,7 @@ export const freeChapters = [
   {
     id: 'f-1',
     novelId: 1,
+    chapterId: 'c-4',
     novelTitle: 'Легенда пепельного трона',
     chapter: 'Глава 130 — Ход королевы',
     timeAgo: '12 минут назад',
@@ -10,6 +11,7 @@ export const freeChapters = [
   {
     id: 'f-2',
     novelId: 4,
+    chapterId: '4-c1',
     novelTitle: 'Путь ледяного феникса',
     chapter: 'Глава 215 — Пробуждение',
     timeAgo: '1 час назад',
@@ -18,6 +20,7 @@ export const freeChapters = [
   {
     id: 'f-3',
     novelId: 2,
+    chapterId: '2-c1',
     novelTitle: 'Хроники небесной башни',
     chapter: 'Глава 78 — За гранью',
     timeAgo: '3 часа назад',
@@ -26,6 +29,7 @@ export const freeChapters = [
   {
     id: 'f-4',
     novelId: 9,
+    chapterId: '9-c1',
     novelTitle: 'Я Сам Решаю Судьбу',
     chapter: 'Глава 21 — Союз отверженных',
     timeAgo: 'вчера',
@@ -34,6 +38,7 @@ export const freeChapters = [
   {
     id: 'f-5',
     novelId: 6,
+    chapterId: '6-c1',
     novelTitle: 'Песнь лунного клинка',
     chapter: 'Глава 92 — Последний танец',
     timeAgo: '2 дня назад',
@@ -45,6 +50,7 @@ export const paidChapters = [
   {
     id: 'p-1',
     novelId: 3,
+    chapterId: '3-c1',
     novelTitle: 'Алхимик без имени',
     chapter: 'Глава 411 — Финал',
     price: '49 ₽',
@@ -54,6 +60,7 @@ export const paidChapters = [
   {
     id: 'p-2',
     novelId: 5,
+    chapterId: '5-c1',
     novelTitle: 'Тень архивариуса',
     chapter: 'Глава 35 — Тайна рукописи',
     price: '29 ₽',

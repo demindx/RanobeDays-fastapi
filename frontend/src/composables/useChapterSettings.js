@@ -40,8 +40,9 @@ if (typeof window !== 'undefined') {
 const widthMax = computed(() => Math.max(widthMin, viewportWidth.value - 200))
 
 function load() {
+  if (typeof window === 'undefined') return { ...defaultSettings }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return { ...defaultSettings }
     const parsed = JSON.parse(raw)
     if (typeof parsed?.fontSize !== 'number') parsed.fontSize = defaultSettings.fontSize
@@ -53,7 +54,12 @@ function load() {
 }
 
 function save(settings) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+  } catch {
+    // Reading must still work when storage is unavailable.
+  }
 }
 
 const settings = ref(load())
