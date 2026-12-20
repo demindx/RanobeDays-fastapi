@@ -31,16 +31,42 @@ export function useProfile() {
     return { ok: true }
   }
 
-  const updateAvatar = (file) => {
+  const downscaleAvatar = (file) =>
+    new Promise((resolve, reject) => {
+      const maxSide = 256
+      const objectUrl = URL.createObjectURL(file)
+      const image = new Image()
+      image.onload = () => {
+        URL.revokeObjectURL(objectUrl)
+        const scale = Math.min(1, maxSide / Math.max(image.width || 1, image.height || 1))
+        const width = Math.max(1, Math.round(image.width * scale))
+        const height = Math.max(1, Math.round(image.height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        canvas.getContext('2d').drawImage(image, 0, 0, width, height)
+        const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg'
+        resolve(canvas.toDataURL(mime, 0.85))
+      }
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl)
+        reject(new Error('Не удалось обработать изображение.'))
+      }
+      image.src = objectUrl
+    })
+
+  const updateAvatar = async (file) => {
     if (!file) {
       updateUser({ avatarUrl: null })
       return
     }
-    const reader = new FileReader()
-    reader.onload = () => {
-      updateUser({ avatarUrl: reader.result })
+    try {
+      updateUser({ avatarUrl: await downscaleAvatar(file) })
+    } catch {
+      const reader = new FileReader()
+      reader.onload = () => updateUser({ avatarUrl: reader.result })
+      reader.readAsDataURL(file)
     }
-    reader.readAsDataURL(file)
   }
 
   const updateEmail = (newEmail) => {
