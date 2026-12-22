@@ -1,33 +1,32 @@
 <script setup>
-import AppEmptyState from '../shared/AppEmptyState.vue'
+import SectionTitle from '../ui/SectionTitle.vue'
 import AppPanel from '../shared/AppPanel.vue'
+import AppEmptyState from '../shared/AppEmptyState.vue'
 
 const props = defineProps({
-  comments: {
-    type: Array,
-    default: () => [],
-  },
+  comments: { type: Array, default: () => [] },
 })
 </script>
 
 <template>
-  <AppPanel as="section" class="rounded-2xl space-y-3">
-    <h3 class="text-base font-semibold text-white">Комментарии</h3>
-
-    <AppEmptyState v-if="!props.comments.length" compact> Комментариев пока нет. </AppEmptyState>
-
-    <div v-else class="space-y-2">
-      <div
-        v-for="comment in props.comments"
-        :key="comment.id"
-        class="rounded-xl border border-zinc-700/70 bg-zinc-800/50 p-3"
-      >
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-sm font-semibold text-zinc-200">{{ comment.author }}</p>
-          <span class="text-xs text-zinc-500">{{ comment.timeAgo }}</span>
+  <section class="space-y-4">
+    <SectionTitle :title="`Комментарии (${props.comments.length})`" />
+    <AppEmptyState v-if="!props.comments.length" compact>Комментариев пока нет.</AppEmptyState>
+    <AppPanel v-else class="space-y-3 p-4 sm:p-5">
+      <div v-for="comment in props.comments" :key="comment.id" class="glass-row flex gap-3 p-4">
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-xs font-medium text-accent"
+        >
+          {{ String(comment.author || '?').slice(0, 1) }}
         </div>
-        <p class="mt-1 text-sm text-zinc-300">{{ comment.text }}</p>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="text-[13px] font-medium text-[var(--rg-text)]">{{ comment.author }}</p>
+            <span class="text-[10px] text-hint">{{ comment.timeAgo }}</span>
+          </div>
+          <p class="mt-1.5 text-[13px] leading-relaxed text-soft">{{ comment.text }}</p>
+        </div>
       </div>
-    </div>
-  </AppPanel>
+    </AppPanel>
+  </section>
 </template>

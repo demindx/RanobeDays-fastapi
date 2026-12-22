@@ -3,30 +3,20 @@ import AppPanel from '../shared/AppPanel.vue'
 import NovelMetaChips from './NovelMetaChips.vue'
 import NovelCommentsSection from './NovelCommentsSection.vue'
 
-const props = defineProps({
-  novel: {
-    type: Object,
-    required: true,
-  },
+defineProps({
+  novel: { type: Object, required: true },
 })
 </script>
 
 <template>
-  <div class="space-y-3">
-    <AppPanel as="section" class="rounded-2xl space-y-3">
-      <NovelMetaChips
-        :genres="props.novel.genres"
-        :tags="props.novel.tags"
-        :translators="props.novel.translators"
-      />
-      <div>
-        <h3 class="text-base font-semibold text-white">Описание</h3>
-        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-300">
-          {{ props.novel.description }}
-        </p>
-      </div>
+  <div class="space-y-6">
+    <AppPanel as="section" class="space-y-4 p-5 sm:p-6">
+      <h2 class="text-[17px] font-medium text-[var(--rg-text)]">Описание</h2>
+      <NovelMetaChips :novel="novel" />
+      <p class="whitespace-pre-line text-[13px] leading-7 text-soft sm:text-sm">
+        {{ novel.description }}
+      </p>
     </AppPanel>
-
-    <NovelCommentsSection :comments="props.novel.comments" />
+    <NovelCommentsSection :comments="novel.comments" />
   </div>
 </template>

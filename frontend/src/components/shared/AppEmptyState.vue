@@ -1,17 +1,14 @@
 <script setup>
-const props = defineProps({
-  compact: {
-    type: Boolean,
-    default: false,
-  },
+defineProps({
+  compact: { type: Boolean, default: false },
 })
 </script>
 
 <template>
   <div
     :class="[
-      'rounded-xl border border-dashed border-zinc-700 bg-zinc-900/50 px-4 text-sm text-zinc-400',
-      props.compact ? 'py-6' : 'py-8',
+      'rounded-2xl border border-dashed border-[var(--rg-border)] bg-[var(--rg-surface)] px-4 text-center text-sm text-muted backdrop-blur-md',
+      compact ? 'py-6' : 'py-8',
     ]"
   >
     <slot />

@@ -1,18 +1,15 @@
 <script setup>
+import { computed } from 'vue'
+
 const props = defineProps({
-  as: {
-    type: String,
-    default: 'div',
-  },
+  as: { type: String, default: 'div' },
 })
+
+const tag = computed(() => props.as)
 </script>
 
 <template>
-  <component
-    :is="props.as"
-    class="rounded-xl border border-zinc-700/70 bg-zinc-900/70 p-3"
-    v-bind="$attrs"
-  >
+  <component :is="tag" class="glass-panel p-5" v-bind="$attrs">
     <slot />
   </component>
 </template>
