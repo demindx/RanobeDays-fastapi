@@ -5,7 +5,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const segmentClass = (active) => [
-  'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[9px] border transition',
+  'inline-flex h-[30px] w-8 cursor-pointer items-center justify-center rounded-[9px] border transition',
   active
     ? 'border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-accent'
     : 'border-transparent text-muted hover:text-[var(--rg-text)]',
