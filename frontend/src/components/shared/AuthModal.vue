@@ -2,18 +2,12 @@
 import { reactive, ref, watch } from 'vue'
 import { useAuth } from '../../composables/useAuth'
 import { getEmailValidationError } from '../../utils/validateEmail'
-import AppButton from '../shared/AppButton.vue'
-import AppInput from '../shared/AppInput.vue'
-import AppModal from '../shared/AppModal.vue'
-import AppSectionSwitchTransition from '../shared/AppSectionSwitchTransition.vue'
+import AppButton from './AppButton.vue'
+import AppInput from './AppInput.vue'
+import AppModal from './AppModal.vue'
+import AppSectionSwitchTransition from './AppSectionSwitchTransition.vue'
 
-const props = defineProps({
-  open: {
-    type: Boolean,
-    default: false,
-  },
-})
-
+const props = defineProps({ open: { type: Boolean, default: false } })
 const emit = defineEmits(['close'])
 
 const mode = ref('login')
@@ -22,48 +16,34 @@ const registerError = ref('')
 const isSubmitting = ref(false)
 const { login, register } = useAuth()
 
-const loginForm = reactive({
-  login: '',
-  password: '',
-})
-
-const registerForm = reactive({
-  login: '',
-  email: '',
-  password: '',
-  confirmPassword: '',
-})
-
-const registerErrors = reactive({
-  email: '',
-})
+const loginForm = reactive({ login: '', password: '' })
+const registerForm = reactive({ login: '', email: '', password: '', confirmPassword: '' })
+const registerErrors = reactive({ email: '' })
 const isEmailFocused = ref(false)
 const isEmailTouched = ref(false)
 
-const validateRegisterEmail = ({ strict = true } = {}) => {
+const validateEmail = ({ strict = true } = {}) => {
   registerErrors.email = getEmailValidationError(registerForm.email, { strict })
   return !registerErrors.email
 }
 
 const handleRegisterEmailInput = () => {
   isEmailTouched.value = true
-  validateRegisterEmail({ strict: false })
+  validateEmail({ strict: false })
 }
-
 const handleRegisterEmailBlur = () => {
   isEmailFocused.value = false
-  validateRegisterEmail({ strict: true })
+  validateEmail({ strict: true })
 }
 
 const handleRegisterSubmit = async () => {
   isEmailTouched.value = true
   registerError.value = ''
-  if (!validateRegisterEmail({ strict: true })) return
+  if (!validateEmail({ strict: true })) return
   if (registerForm.password !== registerForm.confirmPassword) {
     registerError.value = 'Пароли не совпадают.'
     return
   }
-
   isSubmitting.value = true
   const result = await register(registerForm.login, registerForm.email, registerForm.password)
   isSubmitting.value = false
@@ -71,10 +51,7 @@ const handleRegisterSubmit = async () => {
     registerError.value = result.error
     return
   }
-  registerForm.login = ''
-  registerForm.email = ''
-  registerForm.password = ''
-  registerForm.confirmPassword = ''
+  Object.assign(registerForm, { login: '', email: '', password: '', confirmPassword: '' })
   emit('close')
 }
 
@@ -95,14 +72,13 @@ const handleLoginSubmit = async () => {
 watch(
   () => props.open,
   (next) => {
-    if (!next) {
-      mode.value = 'login'
-      loginError.value = ''
-      registerError.value = ''
-      registerErrors.email = ''
-      isEmailFocused.value = false
-      isEmailTouched.value = false
-    }
+    if (next) return
+    mode.value = 'login'
+    loginError.value = ''
+    registerError.value = ''
+    registerErrors.email = ''
+    isEmailFocused.value = false
+    isEmailTouched.value = false
   },
 )
 </script>
@@ -110,7 +86,7 @@ watch(
 <template>
   <AppModal :open="props.open" @close="emit('close')">
     <div class="mb-4 flex items-center justify-between gap-3">
-      <h3 class="text-base font-semibold text-ink sm:text-lg">
+      <h3 class="text-lg font-medium text-[var(--rg-text)]">
         {{ mode === 'login' ? 'Войти в аккаунт' : 'Регистрация' }}
       </h3>
       <AppButton variant="neutral" size="sm" class="shrink-0" @click="emit('close')">
@@ -137,12 +113,12 @@ watch(
           placeholder="Пароль"
           @input="loginError = ''"
         />
-        <p v-if="loginError" class="text-xs text-danger-content">{{ loginError }}</p>
+        <p v-if="loginError" class="text-xs text-[#ff9e9e]">{{ loginError }}</p>
         <AppButton
           type="submit"
           variant="primary"
           block
-          class="font-semibold"
+          class="h-11 font-medium"
           :disabled="isSubmitting"
         >
           Войти
@@ -162,14 +138,14 @@ watch(
             v-model="registerForm.email"
             type="text"
             placeholder="Почта"
-            :class="registerErrors.email ? 'border-danger focus:border-danger' : ''"
+            :class="registerErrors.email ? 'border-[#ff9e9e]' : ''"
             @focus="isEmailFocused = true"
             @blur="handleRegisterEmailBlur"
             @input="handleRegisterEmailInput"
           />
           <div
             v-if="registerErrors.email && (isEmailFocused || isEmailTouched)"
-            class="pointer-events-none absolute left-0 top-full z-10 mt-1 max-w-full rounded-md border border-red-300/60 bg-red-500/95 px-2 py-1 text-xs text-white shadow-lg"
+            class="pointer-events-none absolute left-0 top-full z-10 mt-1 max-w-full rounded-lg border border-[#ff9e9e66] bg-[#2a1c1c] px-2.5 py-1.5 text-xs text-[#ff9e9e] shadow-lg"
           >
             {{ registerErrors.email }}
           </div>
@@ -180,12 +156,12 @@ watch(
           type="password"
           placeholder="Повторите пароль"
         />
-        <p v-if="registerError" class="text-xs text-danger-content">{{ registerError }}</p>
+        <p v-if="registerError" class="text-xs text-[#ff9e9e]">{{ registerError }}</p>
         <AppButton
           type="submit"
           variant="primary"
           block
-          class="font-semibold"
+          class="h-11 font-medium"
           :disabled="isSubmitting"
         >
           Зарегистрироваться
@@ -193,10 +169,10 @@ watch(
       </form>
     </AppSectionSwitchTransition>
 
-    <div class="mt-4 border-t border-line-subtle pt-4 text-center">
+    <div class="mt-4 border-t border-[var(--rg-border)] pt-4 text-center">
       <AppButton
         variant="neutral"
-        class="text-sm"
+        class="text-xs text-muted"
         @click="mode = mode === 'login' ? 'register' : 'login'"
       >
         {{ mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти' }}

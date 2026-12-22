@@ -1,73 +1,69 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import NovelTags from '../shared/NovelTags.vue'
+import AppChip from '../shared/AppChip.vue'
 
 const props = defineProps({
-  novel: {
-    type: Object,
-    required: true,
-  },
+  novel: { type: Object, required: true },
 })
 
-const novelHref = computed(() =>
+const href = computed(() =>
   props.novel.href && props.novel.href !== '#' ? props.novel.href : `/novel/${props.novel.id}`,
 )
-
-const isInternalLink = computed(() => novelHref.value.startsWith('/'))
+const meta = computed(() =>
+  [props.novel.genres?.[0] || props.novel.genre, props.novel.releaseYear, props.novel.status]
+    .filter(Boolean)
+    .join(' · '),
+)
+const labels = computed(() => [
+  ...(props.novel.genres || []).slice(0, 2),
+  ...(props.novel.tags || []).slice(0, 4),
+])
 </script>
 
 <template>
-  <component
-    :is="isInternalLink ? RouterLink : 'a'"
-    :to="isInternalLink ? novelHref : undefined"
-    :href="isInternalLink ? undefined : novelHref"
-    class="grid grid-cols-[74px_minmax(0,1fr)] gap-2.5 rounded-2xl border border-line/70 bg-surface/70 p-2.5 transition hover:border-accent/60 card-interactive min-[360px]:grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[130px_minmax(0,1fr)] sm:gap-3 sm:p-3"
-  >
+  <RouterLink :to="href" class="glass-row glass-interactive flex gap-3 p-3 sm:gap-4 sm:p-4">
     <div
       :class="[
-        'relative aspect-[2/3] w-full self-start overflow-hidden rounded-xl bg-gradient-to-br',
-        props.novel.coverStyle,
+        'relative aspect-[2/3] w-14 shrink-0 self-start overflow-hidden rounded-xl bg-gradient-to-br sm:w-16',
+        props.novel.coverStyle || 'from-lime-300 to-emerald-500',
       ]"
     >
       <img
         v-if="props.novel.coverUrl"
         :src="props.novel.coverUrl"
         :alt="props.novel.title"
-        class="absolute inset-0 h-full w-full object-cover"
         loading="lazy"
+        class="absolute inset-0 h-full w-full object-cover"
       />
     </div>
-
-    <div class="min-w-0">
-      <div class="flex flex-wrap items-center gap-2">
-        <h3 class="line-clamp-2 text-xs font-semibold text-ink min-[360px]:text-sm sm:text-base">
-          {{ props.novel.title }}
-        </h3>
-        <span class="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{{
-          props.novel.status
-        }}</span>
+    <div class="min-w-0 flex-1">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3
+            class="line-clamp-2 text-[14px] font-medium leading-snug text-[var(--rg-text)] sm:text-[16px]"
+          >
+            {{ props.novel.title }}
+          </h3>
+          <p v-if="meta" class="mt-1 truncate text-[11px] text-muted sm:text-xs">{{ meta }}</p>
+        </div>
+        <AppChip :label="`★ ${props.novel.rating ?? '—'}`" active class="shrink-0" />
       </div>
-
-      <p class="mt-1 text-xs text-muted">
-        {{ props.novel.author }} · {{ props.novel.releaseYear }} · {{ props.novel.ageRating }}
-      </p>
-
-      <p class="mt-1.5 line-clamp-2 text-xs text-ink-secondary sm:mt-2 sm:line-clamp-3 sm:text-sm">
+      <p
+        v-if="props.novel.synopsis"
+        class="mt-2 hidden line-clamp-2 text-xs leading-relaxed text-soft sm:block"
+      >
         {{ props.novel.synopsis }}
       </p>
-
-      <div class="mt-2 hidden min-[380px]:block">
-        <NovelTags :genres="props.novel.genres" :tags="props.novel.tags" />
+      <div v-if="labels.length" class="mt-2.5 hidden flex-wrap gap-1.5 md:flex">
+        <span
+          v-for="label in labels"
+          :key="label"
+          class="rounded-full border border-[var(--rg-border)] bg-[var(--rg-surface)] px-2.5 py-1 text-[10px] leading-none text-muted"
+        >
+          {{ label }}
+        </span>
       </div>
-
-      <p class="mt-2 hidden text-xs text-muted min-[380px]:block">
-        Оригинал: {{ props.novel.originalLanguage }} · Перевод:
-        {{ props.novel.translationLanguage }}
-      </p>
-      <p class="mt-1 text-xs text-muted">
-        ★ {{ props.novel.rating }} · {{ props.novel.chapters }} глав
-      </p>
     </div>
-  </component>
+  </RouterLink>
 </template>

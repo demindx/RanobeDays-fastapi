@@ -1,6 +1,7 @@
 <script setup>
-import MobileBottomNav from './components/home/MobileBottomNav.vue'
-import AuthModal from './components/home/AuthModal.vue'
+import { RouterView } from 'vue-router'
+import AuthModal from './components/shared/AuthModal.vue'
+import MobileBottomNav from './components/layout/MobileBottomNav.vue'
 import { useAuth } from './composables/useAuth'
 
 const { isAuthModalOpen } = useAuth()

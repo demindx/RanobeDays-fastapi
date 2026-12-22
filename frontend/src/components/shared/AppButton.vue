@@ -2,68 +2,43 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  variant: {
-    type: String,
-    default: 'neutral',
-  },
-  size: {
-    type: String,
-    default: 'md',
-  },
-  type: {
-    type: String,
-    default: 'button',
-  },
-  block: {
-    type: Boolean,
-    default: false,
-  },
-  href: {
-    type: String,
-    default: '',
-  },
+  variant: { type: String, default: 'neutral' },
+  size: { type: String, default: 'md' },
+  type: { type: String, default: 'button' },
+  href: { type: String, default: '' },
+  block: { type: Boolean, default: false },
 })
 
-const tagName = computed(() => (props.href ? 'a' : 'button'))
+const tag = computed(() => (props.href ? 'a' : 'button'))
+const base =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl text-[13px] leading-none transition duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40'
 
 const variantClass = computed(() => {
-  switch (props.variant) {
-    case 'primary':
-      return 'bg-accent text-accent-ink hover:bg-accent-hover'
-    case 'primary-gradient':
-      return 'bg-gradient-to-r from-lime-300 via-emerald-300 to-green-300 text-zinc-900 hover:from-lime-200 hover:via-emerald-200 hover:to-green-200'
-    case 'success':
-      return 'border border-success bg-success-surface/20 text-success-content hover:bg-success-surface/30'
-    case 'danger':
-      return 'border border-danger bg-danger-surface/15 text-danger-content hover:bg-danger-surface/25'
-    default:
-      return 'border border-line bg-surface-soft text-ink-secondary hover:bg-surface-elevated'
+  if (props.variant === 'primary' || props.variant === 'primary-gradient') {
+    return 'glass-primary font-medium hover:brightness-105'
   }
+  if (props.variant === 'danger') {
+    return 'border border-[#ff9e9e66] bg-[#ff9e9e14] text-[#ff9e9e] hover:bg-[#ff9e9e24]'
+  }
+  if (props.variant === 'active') {
+    return 'border border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-accent hover:bg-[var(--rg-surface-2)]'
+  }
+  return 'glass-control text-soft hover:border-[var(--rg-border-2)] hover:bg-[var(--rg-surface-2)]'
 })
 
 const sizeClass = computed(() => {
-  switch (props.size) {
-    case 'sm':
-      return 'px-2.5 py-1 text-xs'
-    case 'lg':
-      return 'px-4 py-2.5 text-sm'
-    default:
-      return 'px-3 py-2 text-sm'
-  }
+  if (props.size === 'sm') return 'h-9 px-3 text-xs'
+  if (props.size === 'lg') return 'h-12 px-5 text-sm'
+  return 'h-10 px-4'
 })
 </script>
 
 <template>
   <component
-    :is="tagName"
-    :type="tagName === 'button' ? props.type : undefined"
-    :href="tagName === 'a' ? props.href : undefined"
-    :class="[
-      'inline-flex cursor-pointer items-center justify-center rounded-lg font-medium transition active:scale-95',
-      variantClass,
-      sizeClass,
-      props.block ? 'w-full' : '',
-    ]"
+    :is="tag"
+    :type="tag === 'button' ? props.type : undefined"
+    :href="tag === 'a' ? props.href : undefined"
+    :class="[base, variantClass, sizeClass, props.block ? 'w-full' : '']"
   >
     <slot />
   </component>

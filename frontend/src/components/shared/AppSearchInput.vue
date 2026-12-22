@@ -1,7 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppInput from './AppInput.vue'
 import SearchIcon from '../icons/SearchIcon.vue'
 import { debounce } from '../../utils/debounce'
 
@@ -25,15 +24,16 @@ const submit = () => {
 
 <template>
   <div class="relative w-full">
-    <AppInput
-      v-model="query"
-      type="text"
-      placeholder="Поиск новел..."
-      class="w-full rounded-lg border border-line bg-surface-soft py-2 pl-3 pr-10 text-sm text-ink outline-none transition focus:border-success"
-      @keyup.enter="submit"
-    />
     <SearchIcon
-      class="pointer-events-none absolute right-2 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-secondary [&>svg>path]:fill-current"
+      class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-accent"
+    />
+    <input
+      v-model="query"
+      type="search"
+      placeholder="Поиск по главам…"
+      aria-label="Поиск по главам"
+      class="h-10 w-full rounded-xl border border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] pl-10 pr-4 text-[13px] text-[var(--rg-text)] outline-none backdrop-blur-md transition placeholder:text-[var(--rg-text-2)]/70 focus:border-[var(--rg-accent)] focus:bg-[var(--rg-surface-2)] md:h-9"
+      @keyup.enter="submit"
     />
   </div>
 </template>

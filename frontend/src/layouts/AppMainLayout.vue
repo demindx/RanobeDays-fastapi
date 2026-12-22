@@ -1,56 +1,34 @@
 <script setup>
-import DefaultFooter from '../components/home/DefaultFooter.vue'
-import HomeHeader from '../components/home/HomeHeader.vue'
-
+import { RouterView, useRoute } from 'vue-router'
+import AppHeader from '../components/layout/AppHeader.vue'
+import MobileBottomNav from '../components/layout/MobileBottomNav.vue'
+import DefaultFooter from '../components/layout/DefaultFooter.vue'
 import AppErrorBoundary from '../components/shared/AppErrorBoundary.vue'
-import { useAuth } from '../composables/useAuth'
 
-const { isAuthenticated, user, hasUnreadNotifications } = useAuth()
-
-const animatedRouteNames = new Set(['home', 'catalog', 'bookmarks', 'novel', 'profile'])
-
-const shouldAnimateRoute = (route) => animatedRouteNames.has(String(route?.name || ''))
-const routeViewKey = (route) => String(route?.name || route?.path || 'route')
+const route = useRoute()
+const viewKey = (r) => String(r.name || r.path || 'page')
 </script>
 
 <template>
-  <main class="min-h-screen bg-canvas text-ink flex flex-col">
-    <div
-      class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 py-4 pb-24 sm:px-4 sm:py-6 md:gap-6 md:px-6 md:py-8 md:pb-8"
-    >
-      <HomeHeader
-        v-memo="[isAuthenticated, user, hasUnreadNotifications]"
-        :is-authenticated="isAuthenticated"
-        :user="user"
-        :has-unread-notifications="hasUnreadNotifications"
-      />
+  <div class="relative flex min-h-screen flex-col overflow-x-hidden text-[var(--rg-text)]">
+    <AppHeader />
 
-      <div class="flex-1">
-        <AppErrorBoundary>
-          <RouterView v-slot="{ Component, route }">
-            <Transition v-if="shouldAnimateRoute(route)" name="route-fade">
-              <component :is="Component" :key="routeViewKey(route)" />
-            </Transition>
-            <component :is="Component" v-else />
-          </RouterView>
-        </AppErrorBoundary>
-      </div>
+    <main
+      class="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-7 px-4 pb-28 pt-4 sm:px-5 md:gap-8 md:pb-10 md:pt-6 lg:px-7"
+    >
+      <AppErrorBoundary>
+        <RouterView v-slot="{ Component }">
+          <Transition name="route-fade">
+            <component :is="Component" :key="viewKey(route)" />
+          </Transition>
+        </RouterView>
+      </AppErrorBoundary>
 
       <div class="mt-auto">
         <DefaultFooter />
       </div>
-    </div>
-  </main>
+    </main>
+
+    <MobileBottomNav />
+  </div>
 </template>
-
-<style>
-.route-fade-enter-active,
-.route-fade-leave-active {
-  transition: opacity 0.12s ease;
-}
-
-.route-fade-enter-from,
-.route-fade-leave-to {
-  opacity: 0;
-}
-</style>

@@ -2,15 +2,12 @@
 import NovelListCard from '../cards/NovelListCard.vue'
 
 defineProps({
-  novels: {
-    type: Array,
-    default: () => [],
-  },
+  novels: { type: Array, default: () => [] },
 })
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="catalog-list-grid">
     <NovelListCard v-for="item in novels" :key="item.id" :novel="item" />
   </div>
 </template>

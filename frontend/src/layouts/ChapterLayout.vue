@@ -1,4 +1,5 @@
 <script setup>
+import { RouterView } from 'vue-router'
 import AppErrorBoundary from '../components/shared/AppErrorBoundary.vue'
 </script>
 

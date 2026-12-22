@@ -1,15 +1,8 @@
 <script setup>
 const props = defineProps({
-  modelValue: {
-    type: [String, Number],
-    default: undefined,
-  },
-  value: {
-    type: [String, Number],
-    default: undefined,
-  },
+  modelValue: { type: [String, Number], default: undefined },
+  value: { type: [String, Number], default: undefined },
 })
-
 const emit = defineEmits(['update:modelValue', 'input'])
 
 const handleInput = (event) => {
@@ -21,7 +14,7 @@ const handleInput = (event) => {
 <template>
   <input
     :value="props.modelValue ?? props.value"
-    class="w-full rounded-lg border border-line bg-surface-soft px-3 py-2 text-sm text-ink outline-none transition focus:border-accent"
+    class="glass-control h-11 w-full rounded-xl px-3.5 text-[13px] text-[var(--rg-text)] outline-none transition placeholder:text-hint focus:border-[var(--rg-active-border)] focus:bg-[var(--rg-surface-2)]"
     v-bind="$attrs"
     @input="handleInput"
   />

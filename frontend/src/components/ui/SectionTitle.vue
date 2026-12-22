@@ -1,25 +1,17 @@
 <script setup>
-const props = defineProps({
-  title: {
-    type: String,
-    required: true,
-  },
-  subtitle: {
-    type: String,
-    default: '',
-  },
+defineProps({
+  title: { type: String, required: true },
 })
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-    <div>
-      <h2 class="text-lg font-bold text-ink sm:text-xl md:text-2xl">{{ props.title }}</h2>
-      <p v-if="props.subtitle" class="mt-1 text-xs text-muted sm:text-sm">
-        {{ props.subtitle }}
-      </p>
-    </div>
-
+  <div class="flex items-center justify-between gap-3">
+    <h2
+      class="inline-flex items-center gap-2.5 rounded-[14px] border border-[var(--rg-border)] bg-[var(--rg-surface)] px-4 py-2 text-[17px] font-normal leading-none text-[var(--rg-text)] shadow-[0_8px_20px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md sm:text-lg"
+    >
+      <span class="h-2 w-2 shrink-0 rounded-full bg-[var(--rg-lime)]" />
+      <span>{{ title }}</span>
+    </h2>
     <slot name="action" />
   </div>
 </template>
