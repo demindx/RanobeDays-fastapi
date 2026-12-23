@@ -14,11 +14,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.get("/me")
-async def get_me(
-    user: CurrentUser, session: DbSession
-) -> GenericResponse[UserResponse]:
-    _ = await session.run_sync(lambda _: user.user_profile)
-
+async def get_me(user: CurrentUser) -> GenericResponse[UserResponse]:
     response = UserResponse.model_validate(user)
 
     return GenericResponse[UserResponse](data=response)
