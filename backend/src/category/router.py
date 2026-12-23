@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from src.auth.dependencies import AdminUser
 from src.category.dependencies import CategoryServiceDep
 from src.category.schemas import CategoryCreate, CategoryResponse, CategoryUpdate
 from src.core.dependencies import PaginationDep
@@ -23,7 +24,7 @@ async def get_categories(
 
 @router.post("/")
 async def create_category(
-    data: CategoryCreate, service: CategoryServiceDep
+    admin: AdminUser, data: CategoryCreate, service: CategoryServiceDep
 ) -> GenericResponse[CategoryResponse]:
     category = await service.create(data)
 
@@ -45,7 +46,7 @@ async def get_category(
 
 @router.patch("/{id}")
 async def update_category(
-    id: int, data: CategoryUpdate, service: CategoryServiceDep
+    id: int, admin: AdminUser, data: CategoryUpdate, service: CategoryServiceDep
 ) -> GenericResponse[CategoryResponse]:
     category = await service.update(id, data)
 
@@ -55,5 +56,7 @@ async def update_category(
 
 
 @router.delete("/{id}")
-async def delete_category(id: int, service: CategoryServiceDep) -> None:
+async def delete_category(
+    id: int, admin: AdminUser, service: CategoryServiceDep
+) -> None:
     await service.delete(id)
