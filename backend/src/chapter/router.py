@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from src.auth.dependencies import CurrentUser
 from src.chapter.dependencies import ChapterServiceDep
 from src.chapter.schemas import ChapterCreate, ChapterResponse, ChapterUpdate
 from src.config import config
@@ -27,13 +28,14 @@ async def get_chapters(
 
 @router.post("/")
 async def create_chapter(
+    user: CurrentUser,
     data: ChapterCreate,
     service: ChapterServiceDep,
 ) -> GenericResponse[ChapterResponse]:
     """
     Creating chapter
     """
-    chapter = await service.create(data)
+    chapter = await service.create(data, user)
 
     chapter = ChapterResponse.model_validate(chapter)
 
@@ -54,10 +56,10 @@ async def get_chapter(
 
 @router.patch("/{id}")
 async def update_chapter(
-    id: int, data: ChapterUpdate, service: ChapterServiceDep
+    id: int, user: CurrentUser, data: ChapterUpdate, service: ChapterServiceDep
 ) -> GenericResponse[ChapterResponse]:
     """Updates chapter"""
-    chapter = await service.update(id, data)
+    chapter = await service.update(id, data, user)
 
     chapter = ChapterResponse.model_validate(chapter)
 
@@ -65,12 +67,12 @@ async def update_chapter(
 
 
 @router.delete("/{id}")
-async def delete_chapter(id: int, service: ChapterServiceDep):
+async def delete_chapter(id: int, user: CurrentUser, service: ChapterServiceDep):
     """
     Deleting chapter
     """
 
-    await service.delete(id)
+    await service.delete(id, user)
 
 
 # TODO: make get all novel chapters
