@@ -17,7 +17,7 @@ from src.language.models import Language
 from src.main import app
 from src.novel.models import Novel, NovelType
 from src.teams.models import Team, TeamType, TeamUserRole, TeamUsers
-from src.users.models import User, UserProfile
+from src.users.models import User, UserProfile, UserRoleEnum
 from src.users.utils import get_password_hash
 
 TEST_DATABASE_URL = os.environ.get(
@@ -146,9 +146,13 @@ class Seed:
         email: str = "user1@example.com",
         password: str = "password123",
         nickname: str = "User One",
+        role: UserRoleEnum = UserRoleEnum.COMMON,
     ) -> tuple[User, UserProfile]:
         user = User(
-            login=login, email=email, password_hash=get_password_hash(password)
+            login=login,
+            email=email,
+            password_hash=get_password_hash(password),
+            role=role,
         )
         self.session.add(user)
         await self.session.flush()
