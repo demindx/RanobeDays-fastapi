@@ -53,6 +53,8 @@ async def get_admin_user(user: Annotated[User, Depends(get_current_user)]):
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
+AdminUser = Annotated[User, Depends(get_admin_user)]
+
 
 def get_refresh_token(
     token: Annotated[str | None, Cookie(alias="refresh_token")] = None,
