@@ -34,5 +34,10 @@ class AbstractService[
     async def update(self, id: Any, data: UpdateSchema) -> ModelType:
         return await self.repo.update(id, data)
 
+    async def _update_instance(
+        self, instance: ModelType, data: UpdateSchema
+    ) -> ModelType:
+        return await self.repo.update_instance(instance, data)
+
     async def delete(self, id: Any) -> None:
         await self.repo.delete(id)

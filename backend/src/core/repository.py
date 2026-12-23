@@ -35,6 +35,11 @@ class AbstractRepository[ModelType: Base[Any], UpdateSchema: BaseModel](ABC):
     async def update(self, id: Any, data: UpdateSchema) -> ModelType: ...
 
     @abstractmethod
+    async def update_instance(
+        self, instance: ModelType, data: UpdateSchema
+    ) -> ModelType: ...
+
+    @abstractmethod
     async def delete(self, id: Any) -> None: ...
 
 
@@ -85,14 +90,28 @@ class PostgresRepository[ModelType: Base[Any], UpdateSchema: BaseModel](
     async def update(self, id: int | uuid.UUID, data: UpdateSchema) -> ModelType:
         instance = await self.get_by_id(id)
 
-        for field, value in data.model_dump(
-            exclude_none=True, exclude_unset=True
-        ).items():
+        for field, value in data.model_dump(exclude_unset=True).items():
             if hasattr(instance, field):
                 setattr(instance, field, value)
 
         try:
-            self.session.add(instance)
+            await self.session.flush()
+            await self.session.refresh(instance)
+        except IntegrityError as e:
+            sqlstate = getattr(e.orig, "sqlstate", None)
+
+            if sqlstate == "23505":  # unique violation
+                raise AlreadyExists(self.model) from e
+
+            raise
+
+        return instance
+
+    @override
+    async def update_instance(
+        self, instance: ModelType, data: UpdateSchema
+    ) -> ModelType:
+        try:
             await self.session.flush()
             await self.session.refresh(instance)
         except IntegrityError as e:
