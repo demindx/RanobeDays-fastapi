@@ -1,5 +1,6 @@
 from typing import override
 
+from src.auth.exceptions import ForbiddenError, NotAuthenticated
 from src.core.exceptions import InvalidReference, NotFound
 from src.core.schemas import Pagination
 from src.core.service import AbstractService
@@ -26,26 +27,61 @@ class TeamService(AbstractService[Team, TeamCreate, TeamUpdate, TeamRepository])
     async def get_users(self, id: int, pagination: Pagination) -> list[TeamUsers]:
         return await self.repo.get_team_users(id, pagination)
 
-    async def add_user(self, id: int, data: TeamAddUser):
+    async def add_user(self, id: int, user: User, data: TeamAddUser):
+        creator_id = await self.repo.get_creator_id(id)
+
+        if user.id != creator_id:
+            raise ForbiddenError
+
         await self.repo.add_user(id, data)
 
-    async def remove_user(self, id: int, user_id: int) -> None:
+    async def remove_user(self, id: int, user: User, user_id: int) -> None:
+        creator_id = await self.repo.get_creator_id(id)
+
+        if user.id != creator_id:
+            raise ForbiddenError
+
         await self.repo.remove_user(id, user_id)
 
     async def get_novels(self, id: int, pagination: Pagination) -> list[Novel]:
         return await self.repo.get_novels(id, pagination)
 
     @override
-    async def create(self, data: TeamCreate) -> Team:
-        try:
-            _ = await self._user_repo.get_by_id(data.creator_id)
-        except NotFound:
-            raise InvalidReference(User, "creator_id", data.creator_id)
+    async def create(self, data: TeamCreate, user: User | None = None) -> Team:
+        if not user:
+            raise NotAuthenticated
+
+        if user.id != data.creator_id:
+            raise ValueError("User id does not match creator id")
 
         team = await super().create(data)
 
-        team_add_user = TeamAddUser(role=TeamUserRole.CREATOR, user_id=data.creator_id)
+        team_add_user = TeamAddUser(role=TeamUserRole.CREATOR, user_id=user.id)
 
         await self.repo.add_user(team.id, team_add_user)
 
         return team
+
+    @override
+    async def update(self, id: int, data: TeamUpdate, user: User | None = None) -> Team:
+        if not user:
+            raise NotAuthenticated
+
+        creator_id = await self.repo.get_creator_id(id)
+
+        if user.id != creator_id:
+            raise ForbiddenError
+
+        return await super().update(id, data)
+
+    @override
+    async def delete(self, id: int, user: User | None = None) -> None:
+        if not user:
+            raise NotAuthenticated
+
+        creator_id = await self.repo.get_creator_id(id)
+
+        if user.id != creator_id:
+            raise ForbiddenError
+
+        return await super().delete(id)

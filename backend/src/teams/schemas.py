@@ -16,9 +16,11 @@ class TeamCreate(SchemaBase):
     name: TeamName
     type: TeamType
 
+
 class TeamUpdate(SchemaBase):
     name: TeamName | None = None
     type: TeamType | None = None
+
 
 class TeamResponse(SchemaBase):
     id: int

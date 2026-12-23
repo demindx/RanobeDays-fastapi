@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from src.auth.dependencies import CurrentUser
 from src.core.dependencies import PaginationDep
 from src.core.schemas import GenericPaginationResponse, GenericResponse
 from src.novel.schemas import NovelResponse
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/teams", tags=["teams"])
 
 @router.post("/")
 async def create_team_handler(
-    service: TeamServiceDep, data: TeamCreate
+    user: CurrentUser, service: TeamServiceDep, data: TeamCreate
 ) -> GenericResponse[TeamResponse]:
     team = await service.create(data)
 
@@ -50,9 +51,9 @@ async def get_team(service: TeamServiceDep, id: int) -> GenericResponse[TeamResp
 
 @router.patch("/{id}")
 async def update_team_handler(
-    service: TeamServiceDep, data: TeamUpdate, id: int
+    user: CurrentUser, service: TeamServiceDep, data: TeamUpdate, id: int
 ) -> GenericResponse[TeamResponse]:
-    team = await service.update(id, data)
+    team = await service.update(id, data, user)
 
     team = TeamResponse.model_validate(team)
 
@@ -60,8 +61,10 @@ async def update_team_handler(
 
 
 @router.delete("/{id}")
-async def delete_team_handler(service: TeamServiceDep, id: int) -> None:
-    await service.delete(id)
+async def delete_team_handler(
+    user: CurrentUser, service: TeamServiceDep, id: int
+) -> None:
+    await service.delete(id, user)
 
 
 @router.get("/{id}/users")
@@ -79,16 +82,18 @@ async def get_team_users(
 
 @router.patch("/{id}/users")
 async def add_user_to_team_handler(
-    service: TeamServiceDep, id: int, data: TeamAddUser
+    user: CurrentUser, service: TeamServiceDep, id: int, data: TeamAddUser
 ) -> GenericResponse[None]:
-    await service.add_user(id, data)
+    await service.add_user(id, user, data)
 
     return GenericResponse[None]()
 
 
 @router.delete("/{id}/users/{user_id}")
-async def remove_user_from_team(service: TeamServiceDep, id: int, user_id: int):
-    await service.remove_user(id, user_id)
+async def remove_user_from_team(
+    user: CurrentUser, service: TeamServiceDep, id: int, user_id: int
+):
+    await service.remove_user(id, user, user_id)
 
     return GenericResponse[None]()
 

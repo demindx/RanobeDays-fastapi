@@ -37,6 +37,10 @@ class Team(Base["TeamCreate"]):
 
     is_verified: Mapped[bool] = mapped_column(default=False)
 
+    creator: Mapped[User] = relationship(
+        back_populates="created_teams", foreign_keys=[creator_id], lazy="selectin"
+    )
+
     memberships: Mapped[list[TeamUsers]] = relationship(
         back_populates="team", lazy="selectin"
     )
