@@ -1,7 +1,7 @@
-import { get } from './client'
+import { get, getAllPages } from './client'
 
 export function fetchNovels(options = {}) {
-  return get('/api/v1/novel/?limit=100', options)
+  return getAllPages('/api/v1/novel/', options)
 }
 
 export function fetchNovelById(id) {

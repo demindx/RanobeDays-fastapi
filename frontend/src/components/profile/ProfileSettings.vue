@@ -1,8 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useProfile } from '../../composables/useProfile'
-import { useAuth } from '../../composables/useAuth'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { catalogFilterOptions } from '../../mocks/catalogData'
 import AppButton from '../shared/AppButton.vue'
@@ -10,12 +9,9 @@ import AppInput from '../shared/AppInput.vue'
 
 const emit = defineEmits(['close'])
 
-const router = useRouter()
-const { logout } = useAuth()
 const {
   user,
   updateNickname,
-  updateEmail,
   updateAvatar,
   updatePassword,
   toggleGenreBlacklist,
@@ -30,6 +26,7 @@ const currentPassword = ref('')
 const newPassword = ref('')
 const profileMessage = ref({ type: '', text: '' })
 const passwordMessage = ref({ type: '', text: '' })
+const accountMessage = ref({ type: '', text: '' })
 const fileInput = ref(null)
 
 const profileSection = ref(null)
@@ -98,7 +95,7 @@ const handleRemoveAvatar = () => {
   updateAvatar(null)
 }
 
-const handleSaveProfile = () => {
+const handleSaveProfile = async () => {
   profileMessage.value = { type: '', text: '' }
   const nextNick = nickname.value.trim()
   const nextEmail = email.value.trim()
@@ -118,8 +115,17 @@ const handleSaveProfile = () => {
     profileMessage.value = { type: 'error', text: 'Некорректный формат email.' }
     return
   }
-  updateNickname(nextNick)
-  updateEmail(nextEmail)
+  if (nextEmail !== (user.value?.email || '')) {
+    profileMessage.value = { type: 'error', text: 'Смена email пока недоступна на сервере.' }
+    return
+  }
+  if (nextNick !== (user.value?.login || '')) {
+    const result = await updateNickname(nextNick)
+    if (!result.ok) {
+      profileMessage.value = { type: 'error', text: result.error }
+      return
+    }
+  }
   profileMessage.value = { type: 'success', text: 'Изменения сохранены.' }
 }
 
@@ -150,12 +156,11 @@ const selectGenre = (genre) => {
   genrePickerOpen.value = false
 }
 
-const handleDeleteAccount = async () => {
-  if (typeof window === 'undefined') return
-  if (!window.confirm('Удалить аккаунт? Это действие нельзя отменить.')) return
-  await logout()
-  emit('close')
-  router.push('/')
+const handleDeleteAccount = () => {
+  accountMessage.value = {
+    type: 'error',
+    text: 'Удаление аккаунта пока недоступно на сервере.',
+  }
 }
 
 const quickLinks = reactive([
@@ -475,7 +480,7 @@ const quickLinks = reactive([
                   id="profile-new-password"
                   v-model="newPassword"
                   type="password"
-                  placeholder="Минимум 6 символов"
+                  placeholder="Минимум 8 символов"
                 />
               </div>
             </div>
@@ -514,6 +519,9 @@ const quickLinks = reactive([
                   Удалить аккаунт
                 </AppButton>
               </div>
+              <p v-if="accountMessage.text" class="mt-2 text-[11px] text-[#ff9e9e]">
+                {{ accountMessage.text }}
+              </p>
             </div>
           </div>
         </section>

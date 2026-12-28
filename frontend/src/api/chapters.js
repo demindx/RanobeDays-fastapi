@@ -1,7 +1,7 @@
-import { get, post, patch, del } from './client'
+import { get, post, patch, del, getAllPages } from './client'
 
 export function fetchChapters(options = {}) {
-  return get('/api/v1/chapter/?limit=100', options)
+  return getAllPages('/api/v1/chapter/', options)
 }
 
 export function fetchChapterById(id) {

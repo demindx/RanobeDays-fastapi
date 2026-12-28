@@ -1,10 +1,8 @@
 import { get, post, setAuthToken, clearAuthToken } from './client'
 
 export async function loginUser(login, password) {
-  const data = await post('/api/v1/auth/login', {
-    login,
-    password,
-  })
+  const credentials = login.includes('@') ? { email: login, password } : { login, password }
+  const data = await post('/api/v1/auth/login', credentials)
   const token = data?.access_token
   if (token) {
     setAuthToken(token)

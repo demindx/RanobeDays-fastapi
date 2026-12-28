@@ -104,7 +104,7 @@ watch(
         <AppInput
           v-model="loginForm.login"
           type="text"
-          placeholder="Логин"
+          placeholder="Логин или email"
           @input="loginError = ''"
         />
         <AppInput

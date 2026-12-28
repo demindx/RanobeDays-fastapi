@@ -1,8 +1,9 @@
 import { computed, ref, watch } from 'vue'
 import { useBookmarks } from './useBookmarks'
-import { fetchNovelById } from '../api/novels'
+import { fetchNovelById, fetchNovels } from '../api/novels'
 import { fetchChapters } from '../api/chapters'
-import { mapNovel, mapChaptersList } from '../api/mapper'
+import { fetchTeams, fetchTeamNovels } from '../api/teams'
+import { mapNovel, mapNovelsList, mapChaptersList } from '../api/mapper'
 import { useAsyncState } from './useAsyncState'
 import { catalogNovels } from '../mocks/catalogData'
 
@@ -23,6 +24,34 @@ const saveRatings = (ratings) => {
 }
 
 const userRatings = ref(loadRatings())
+
+const loadNovelTranslators = async (novelId) => {
+  try {
+    const allTeams = await fetchTeams()
+    const teamResults = await Promise.allSettled(
+      allTeams.map(async (team) => {
+        const novels = await fetchTeamNovels(team.id)
+        return { team, novels }
+      }),
+    )
+    return teamResults
+      .map((item) => {
+        if (item.status !== 'fulfilled') return null
+        const { team, novels } = item.value
+        const belongs = (novels || []).some((itemNovel) => String(itemNovel.id) === String(novelId))
+        if (!belongs) return null
+        return {
+          id: team.id,
+          name: team.name,
+          subtitle: 'Перевод на русский',
+          chapterRange: '',
+        }
+      })
+      .filter(Boolean)
+  } catch {
+    return []
+  }
+}
 
 const normalizeTranslators = (translators = []) =>
   translators.map((item, index) =>
@@ -48,6 +77,7 @@ export const useNovelPage = (novelIdRef) => {
 
   const novel = ref(null)
   const chapters = ref([])
+  const allNovels = ref([])
   const { loading, error, run } = useAsyncState()
 
   watch(
@@ -55,21 +85,28 @@ export const useNovelPage = (novelIdRef) => {
     async (id) => {
       novel.value = null
       chapters.value = []
+      allNovels.value = []
       if (!id) return
-      const result = await run(() => Promise.all([fetchNovelById(id), fetchChapters()]))
+      const result = await run(() =>
+        Promise.all([fetchNovelById(id), fetchChapters(), fetchNovels()]),
+      )
       if (!result) return
-      const [novelData, chaptersData] = result
+      const [novelData, chaptersData, novelsData] = result
       const mapped = mapNovel(novelData)
       if (!mapped) return
       chapters.value = mapChaptersList(chaptersData).filter(
         (c) => String(c.novel_id) === String(id),
       )
+      allNovels.value = mapNovelsList(novelsData)
       const totalChapters = Math.max(
         chapters.value.length,
         mapped.totalChapters || 0,
-        chapters.value[chapters.value.length - 1]?.number || 0,
+        Math.max(0, ...chapters.value.map((chapter) => Number(chapter.number) || 0)),
       )
       const latest = [...chapters.value].sort((a, b) => Number(b.number) - Number(a.number))[0]
+
+      const translators = await loadNovelTranslators(id)
+
       mapped.chapters = chapters.value
       mapped.subtitle = [mapped.author, mapped.originalLanguage].filter(Boolean).join(' · ')
       mapped.typeLabel = mapped.type === 'original' ? 'Оригинал' : 'Перевод'
@@ -78,7 +115,9 @@ export const useNovelPage = (novelIdRef) => {
       mapped.totalChapters = totalChapters
       mapped.currentChapter = mapped.currentChapter || latest?.number || totalChapters
       mapped.commentsCount = mapped.commentsCount ?? mapped.comments?.length ?? 0
-      mapped.translators = normalizeTranslators(mapped.translators)
+      mapped.translators = translators.length
+        ? translators
+        : normalizeTranslators(mapped.translators)
       novel.value = mapped
     },
     { immediate: true },
@@ -141,7 +180,8 @@ export const useNovelPage = (novelIdRef) => {
   const similarNovels = computed(() => {
     const currentId = String(novelIdRef.value || '')
     const currentGenres = new Set(novel.value?.genres || [])
-    return catalogNovels
+    const source = allNovels.value.length ? allNovels.value : catalogNovels
+    return source
       .filter((item) => String(item.id) !== currentId)
       .map((item) => ({
         ...item,

@@ -1,7 +1,7 @@
-import { get, post, patch, del } from './client'
+import { get, post, patch, del, getAllPages } from './client'
 
 export function fetchTeams() {
-  return get('/api/v1/teams/')
+  return getAllPages('/api/v1/teams/')
 }
 
 export function fetchTeam(id) {
@@ -21,7 +21,7 @@ export function deleteTeam(id) {
 }
 
 export function fetchTeamUsers(id) {
-  return get(`/api/v1/teams/${id}/users`)
+  return getAllPages(`/api/v1/teams/${id}/users`)
 }
 
 export function addUserToTeam(id, data) {
@@ -33,5 +33,5 @@ export function removeUserFromTeam(id, userId) {
 }
 
 export function fetchTeamNovels(id) {
-  return get(`/api/v1/teams/${id}/novels`)
+  return getAllPages(`/api/v1/teams/${id}/novels`)
 }
