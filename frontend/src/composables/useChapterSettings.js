@@ -4,7 +4,7 @@ const STORAGE_KEY = 'ranobe-chapter-settings'
 
 const defaultSettings = {
   fontFamily: 'Inter',
-  fontSize: 16,
+  fontSize: 18,
   bgColor: 'dark',
   contentWidth: 920,
 }

@@ -30,7 +30,7 @@ useClickOutside(rootRef, () => props.open, close)
 const previewStyle = computed(() => ({
   fontFamily: currentFont()?.family || 'Inter, sans-serif',
   fontSize: `${Math.min(settings.value.fontSize, 20)}px`,
-  lineHeight: 1.7,
+  lineHeight: 1.6,
 }))
 </script>
 
@@ -184,13 +184,18 @@ const previewStyle = computed(() => ({
             </div>
           </div>
 
-          <div class="glass-row p-4">
+          <div class="glass-row flex flex-col p-4">
             <p class="text-[10px] text-hint">Предпросмотр</p>
-            <p class="mt-2 text-soft" :style="previewStyle">
+            <p class="mt-2 min-h-[132px] text-soft" :style="previewStyle">
               Пепел ещё не остыл, а над столицей уже поднимался новый рассвет. Наследник смотрел на
               город и понимал: сегодня всё изменится.
             </p>
+            <p class="mt-3 text-[10px] text-hint">
+              {{ currentFont()?.label || settings.fontFamily }} · {{ settings.fontSize }} px ·
+              {{ settings.contentWidth }} px
+            </p>
           </div>
+          <p class="-mt-2 text-[10px] text-hint">Изменения сохраняются автоматически</p>
         </div>
 
         <div class="flex gap-2.5 border-t border-[var(--rg-border)] px-5 py-4">

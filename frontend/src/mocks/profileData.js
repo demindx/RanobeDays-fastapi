@@ -1,42 +1,66 @@
 export const profileUser = {
+  id: '2048',
   joinDate: '2024-09-15',
   stats: {
     chaptersRead: 1847,
     novelsCompleted: 12,
     readingHours: 347,
     streakDays: 23,
+    bestDay: 14,
+    bestDayDate: '2026-07-12',
+    activeDays: 47,
+    calendarTotal: 1623,
     bookmarksCount: 5,
     commentsCount: 34,
   },
   teams: [
-    { id: 'team-1', name: 'Клан Феникса', avatarColorClass: 'bg-orange-500' },
-    { id: 'team-2', name: 'Переводчики', avatarColorClass: 'bg-violet-500' },
-    { id: 'team-3', name: 'Ночные чтецы', avatarColorClass: 'bg-blue-500' },
-    { id: 'team-4', name: 'Библиотека', avatarColorClass: 'bg-rose-500' },
+    { id: 'team-1', name: 'Клан Феникса', memberCount: 12 },
+    { id: 'team-2', name: 'Переводчик', memberCount: 8 },
+    { id: 'team-3', name: 'Ночные чтецы', memberCount: 24 },
+    { id: 'team-4', name: 'Библиотека', memberCount: 16 },
   ],
 }
 
 function generateCalendarData() {
   const data = []
   const now = new Date()
+  const values = []
+  let seed = 20260712
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+  }
   for (let i = 119; i >= 0; i--) {
     const date = new Date(now)
     date.setDate(date.getDate() - i)
     const dateStr = date.toISOString().slice(0, 10)
     const dayOfWeek = date.getDay()
-    const activity = Math.max(
-      0,
-      Math.round(
-        (3 +
-          Math.sin(i * 0.3) * 2 +
-          Math.cos(i * 0.1) * 1.5 +
-          (dayOfWeek > 0 && dayOfWeek < 6 ? 1 : -0.5)) *
-          Math.random() *
-          5,
-      ),
-    )
-    data.push({ date: dateStr, count: activity })
+    const wave = 4.5 + Math.sin(i * 0.31) * 2.2 + Math.cos(i * 0.13) * 1.8
+    const weekend = dayOfWeek === 0 || dayOfWeek === 6 ? 0.6 : 1
+    const zero = random() < 0.12 && i > 6
+    const raw = zero ? 0 : Math.max(0, Math.round(wave * weekend * (0.45 + random() * 1.4)))
+    values.push({ date: dateStr, count: raw })
   }
+  const currentTotal = values.reduce((sum, day) => sum + day.count, 0)
+  const target = 1623
+  const scale = target / currentTotal
+  let total = 0
+  values.forEach((day) => {
+    day.count = day.count ? Math.max(1, Math.round(day.count * scale)) : 0
+    total += day.count
+  })
+  const activeIndexes = values
+    .map((day, index) => (day.count ? index : -1))
+    .filter((index) => index >= 0)
+  let cursor = activeIndexes.length - 1
+  while (total !== target && cursor >= 0) {
+    const index = activeIndexes[Math.abs(cursor) % activeIndexes.length]
+    values[index].count += total < target ? 1 : -1
+    total += total < target ? 1 : -1
+    cursor -= 1
+    if (cursor < -activeIndexes.length * 2) break
+  }
+  data.push(...values)
   return data
 }
 

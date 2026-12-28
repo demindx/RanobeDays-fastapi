@@ -3,18 +3,21 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useChapter } from '../composables/useChapter'
 import { useChapterSettings } from '../composables/useChapterSettings'
+import { useBookmarks } from '../composables/useBookmarks'
 import { fetchNovelById } from '../api/novels'
 import { mapNovel } from '../api/mapper'
 import ChapterContent from '../components/chapter/ChapterContent.vue'
 import ChapterSettingsPanel from '../components/chapter/ChapterSettingsPanel.vue'
 import AppSelect from '../components/shared/AppSelect.vue'
 import AppButton from '../components/shared/AppButton.vue'
+import NavBookmarkIcon from '../components/icons/NavBookmarkIcon.vue'
 
 const router = useRouter()
 const {
   novelId,
   chapterId,
   chapter,
+  chapters,
   chapterOptions,
   hasPrev,
   hasNext,
@@ -24,10 +27,19 @@ const {
   error,
 } = useChapter()
 const { settings, currentBg } = useChapterSettings()
+const { allItems } = useBookmarks()
 
 const isSettingsOpen = ref(false)
 const readProgress = ref(0)
 const novelTitle = ref('')
+const localBookmark = ref(null)
+const isBookmarked = computed(() => {
+  if (localBookmark.value !== null) return localBookmark.value
+  return allItems.value.some((item) => String(item.novelId) === String(novelId.value))
+})
+const toggleBookmark = () => {
+  localBookmark.value = !isBookmarked.value
+}
 
 watch(
   novelId,
@@ -89,18 +101,12 @@ const onScroll = () => {
   readProgress.value = max > 0 ? Math.min((window.scrollY / max) * 100, 100) : 0
 }
 
-const prevLabel = computed(() => {
-  const option = chapterOptions.value.find(
-    (item) => String(item.value) === String(prevChapterId.value),
-  )
-  return option?.label || 'Предыдущая'
-})
-const nextLabel = computed(() => {
-  const option = chapterOptions.value.find(
-    (item) => String(item.value) === String(nextChapterId.value),
-  )
-  return option?.label || 'Следующая'
-})
+const chapterLabel = (id, fallback) => {
+  const item = chapters.value.find((entry) => String(entry.id) === String(id))
+  return item ? `Глава ${item.number}` : fallback
+}
+const prevLabel = computed(() => chapterLabel(prevChapterId.value, 'Предыдущая'))
+const nextLabel = computed(() => chapterLabel(nextChapterId.value, 'Следующая'))
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
@@ -151,7 +157,7 @@ onBeforeUnmount(() => {
             />
           </svg>
         </button>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 text-center md:text-left">
           <p class="truncate text-[13px] font-medium text-[var(--rg-text)]">
             {{ novelTitle || 'Чтение' }}
           </p>
@@ -175,6 +181,7 @@ onBeforeUnmount(() => {
             <AppSelect
               :model-value="chapterId"
               :options="chapterOptions"
+              variant="neutral"
               placeholder="Глава"
               @update:model-value="goTo"
             />
@@ -194,6 +201,20 @@ onBeforeUnmount(() => {
           <span class="hidden text-xs text-accent sm:inline">{{ Math.round(readProgress) }}%</span>
           <button
             type="button"
+            :aria-label="isBookmarked ? 'Убрать из закладок' : 'В закладки'"
+            :title="isBookmarked ? 'Убрать из закладок' : 'В закладки'"
+            :class="[
+              'hidden h-10 w-10 items-center justify-center rounded-xl border backdrop-blur-md transition md:inline-flex',
+              isBookmarked
+                ? 'border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-accent'
+                : 'border-[var(--rg-border)] bg-[var(--rg-surface)] text-soft hover:border-[var(--rg-border-2)]',
+            ]"
+            @click="toggleBookmark"
+          >
+            <NavBookmarkIcon class="h-[18px] w-[18px]" />
+          </button>
+          <button
+            type="button"
             class="glass-control inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3.5 text-xs text-soft transition hover:border-[var(--rg-border-2)] hover:bg-[var(--rg-surface-2)]"
             @click="isSettingsOpen = true"
           >
@@ -205,7 +226,7 @@ onBeforeUnmount(() => {
     </header>
 
     <main
-      class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-start gap-5 px-4 pb-12 pt-4 sm:px-5 lg:px-7"
+      class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-start gap-5 px-4 pb-28 pt-4 sm:px-5 md:pb-12 lg:px-7"
     >
       <button
         v-if="hasPrev"
@@ -217,36 +238,35 @@ onBeforeUnmount(() => {
         ‹
       </button>
 
-      <div class="mx-auto min-w-0 flex-1" :style="{ maxWidth: `${settings.contentWidth + 112}px` }">
-        <div class="glass-panel overflow-hidden px-5 py-9 sm:px-12 sm:py-12">
-          <ChapterContent :chapter="chapter" :loading="loading" :error="error" />
-          <div class="mx-auto mt-10 max-w-[920px] border-t border-[var(--rg-border)] pt-6">
+      <div class="mx-auto min-w-0 flex-1" :style="{ maxWidth: `${settings.contentWidth}px` }">
+        <div class="glass-panel overflow-hidden px-5 py-9 sm:px-12 sm:py-12 lg:px-16">
+          <ChapterContent
+            :chapter="chapter"
+            :novel-title="novelTitle"
+            :loading="loading"
+            :error="error"
+          />
+          <div
+            class="mx-auto mt-10 hidden max-w-[920px] border-t border-[var(--rg-border)] pt-6 md:block"
+          >
             <div class="flex flex-wrap items-center justify-between gap-3">
               <AppButton
                 variant="neutral"
-                class="h-11 min-w-[150px] justify-center"
+                class="h-11 w-[150px] justify-center sm:w-[236px]"
                 :disabled="!hasPrev"
                 @click="goPrev"
                 >← {{ prevLabel }}</AppButton
               >
-              <span class="text-[11px] text-muted"
+              <span class="text-center text-[11px] text-muted"
                 >Глава {{ chapter?.number || '—' }} из {{ chapterOptions.length }}</span
               >
               <AppButton
                 variant="primary"
-                class="h-11 min-w-[150px] justify-center"
+                class="h-11 w-[150px] justify-center sm:w-[236px]"
                 :disabled="!hasNext"
                 @click="goNext"
                 >{{ nextLabel }} →</AppButton
               >
-            </div>
-            <div class="mt-4 md:hidden">
-              <AppSelect
-                :model-value="chapterId"
-                :options="chapterOptions"
-                placeholder="Выберите главу"
-                @update:model-value="goTo"
-              />
             </div>
           </div>
         </div>
@@ -262,6 +282,34 @@ onBeforeUnmount(() => {
         ›
       </button>
     </main>
+
+    <div class="fixed inset-x-4 bottom-3 z-30 md:hidden">
+      <div
+        class="glass-menu mx-auto flex h-14 max-w-[480px] items-center justify-between gap-3 px-3"
+      >
+        <button
+          type="button"
+          aria-label="Предыдущая глава"
+          class="rg-icon-button h-10 w-10 shrink-0 disabled:pointer-events-none disabled:opacity-30"
+          :disabled="!hasPrev"
+          @click="goPrev"
+        >
+          <span class="text-xl leading-none">‹</span>
+        </button>
+        <span class="min-w-0 truncate text-center text-[11px] text-muted">
+          Глава {{ chapter?.number || '—' }} из {{ chapterOptions.length }}
+        </span>
+        <button
+          type="button"
+          aria-label="Следующая глава"
+          class="rg-icon-button h-10 w-10 shrink-0 text-accent disabled:pointer-events-none disabled:opacity-30"
+          :disabled="!hasNext"
+          @click="goNext"
+        >
+          <span class="text-xl leading-none">›</span>
+        </button>
+      </div>
+    </div>
 
     <ChapterSettingsPanel :open="isSettingsOpen" @close="isSettingsOpen = false" />
   </div>

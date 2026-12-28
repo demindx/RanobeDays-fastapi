@@ -1,11 +1,9 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import NavHomeIcon from '../icons/NavHomeIcon.vue'
-import NavBookmarkIcon from '../icons/NavBookmarkIcon.vue'
+import UserIcon from '../icons/UserIcon.vue'
 import SettingsIcon from '../icons/SettingsIcon.vue'
 import LogoutIcon from '../icons/LogoutIcon.vue'
-import { useTheme } from '../../composables/useTheme'
 import { useAuth } from '../../composables/useAuth'
 import { useProfile } from '../../composables/useProfile'
 import { useClickOutside } from '../../composables/useClickOutside'
@@ -15,15 +13,18 @@ defineProps({ user: { type: Object, default: null } })
 const router = useRouter()
 const isOpen = ref(false)
 const rootRef = ref(null)
-const { isDark, toggleTheme } = useTheme()
 const { logout } = useAuth()
-const { openSettings } = useProfile()
+const { openSettings, closeSettings } = useProfile()
 
 const close = () => {
   isOpen.value = false
 }
 useClickOutside(rootRef, isOpen, close)
 
+const handleProfile = () => {
+  closeSettings()
+  close()
+}
 const handleSettings = () => {
   close()
   router.push('/profile')
@@ -63,42 +64,49 @@ const itemClass =
     >
       <div
         v-if="isOpen"
-        class="glass-menu absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden p-1.5"
+        class="glass-menu absolute right-0 z-50 mt-2 w-[260px] origin-top-right overflow-hidden p-2"
       >
-        <div class="px-3 py-2.5">
-          <p class="truncate text-[13px] font-medium text-[var(--rg-text)]">
-            {{ user?.login || 'Пользователь' }}
-          </p>
-          <p class="mt-0.5 truncate text-[11px] text-hint">{{ user?.email || 'Профиль' }}</p>
-        </div>
-        <div class="border-t border-[var(--rg-border)] pt-1.5">
-          <RouterLink to="/profile" :class="itemClass" @click="close">
-            <NavHomeIcon class="h-4 w-4 text-hint" />
-            <span>Профиль</span>
-          </RouterLink>
-          <RouterLink to="/bookmarks" :class="itemClass" @click="close">
-            <NavBookmarkIcon class="h-4 w-4 text-hint" />
-            <span>Закладки</span>
-          </RouterLink>
-          <button type="button" :class="itemClass" @click="handleSettings">
-            <SettingsIcon class="h-4 w-4 text-hint" />
-            <span>Настройки</span>
-          </button>
-        </div>
-        <div class="mt-1.5 border-t border-[var(--rg-border)] pt-1.5">
-          <button type="button" :class="itemClass" @click="toggleTheme">
-            <SettingsIcon class="h-4 w-4 text-hint" />
-            <span>Тема: {{ isDark ? 'Тёмная' : 'Светлая' }}</span>
-          </button>
-          <button
-            type="button"
-            class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-[#ff9e9e] transition hover:bg-[#ff9e9e14]"
-            @click="handleLogout"
+        <div class="flex items-center gap-3 p-2">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-sm font-medium text-accent"
           >
-            <LogoutIcon class="h-4 w-4 text-[#ff9e9e]" />
-            <span>Выйти</span>
-          </button>
+            <img
+              v-if="user?.avatarUrl"
+              :src="user.avatarUrl"
+              alt=""
+              class="h-full w-full object-cover"
+            />
+            <span v-else>{{ (user?.login || 'U').slice(0, 1).toUpperCase() }}</span>
+          </div>
+          <div class="min-w-0">
+            <p class="truncate text-[13px] font-medium text-[var(--rg-text)]">
+              {{ user?.login || 'Пользователь' }}
+            </p>
+            <p class="mt-0.5 truncate text-[11px] text-hint">{{ user?.email || 'Профиль' }}</p>
+          </div>
         </div>
+
+        <div class="my-1.5 border-t border-[var(--rg-border)]" />
+
+        <RouterLink to="/profile" :class="itemClass" @click="handleProfile">
+          <UserIcon class="text-hint" />
+          <span>Профиль</span>
+        </RouterLink>
+        <button type="button" :class="itemClass" @click="handleSettings">
+          <SettingsIcon class="h-4 w-4 text-hint" />
+          <span>Настройки</span>
+        </button>
+
+        <div class="my-1.5 border-t border-[var(--rg-border)]" />
+
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-[#ff9e9e] transition hover:bg-[#ff9e9e14]"
+          @click="handleLogout"
+        >
+          <LogoutIcon class="h-4 w-4 text-[#ff9e9e]" />
+          <span>Выйти</span>
+        </button>
       </div>
     </Transition>
   </div>

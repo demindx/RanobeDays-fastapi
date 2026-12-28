@@ -116,8 +116,11 @@ const goRelative = (delta) => {
 const hrefOf = (novel) => (novel.href && novel.href !== '#' ? novel.href : `/novel/${novel.id}`)
 const subtitleOf = (novel) =>
   novel.subtitle || [novel.author, novel.genre, novel.releaseYear].filter(Boolean).join(' · ')
-const metaOf = (novel) =>
-  novel.votes || (novel.chapters ? `${novel.chapters} глав` : novel.chapter || '')
+const metaOf = (novel) => {
+  const votes = novel.votes ? `${new Intl.NumberFormat('ru-RU').format(novel.votes)} оценок` : ''
+  const chapters = novel.chapters ? `${novel.chapters} глав` : novel.chapter || ''
+  return [votes, chapters].filter(Boolean).join(' · ')
+}
 const genresOf = (novel) =>
   novel.genres?.length ? novel.genres.slice(0, 5) : novel.genre ? [novel.genre] : []
 const isBookmarked = (novel) => bookmarks.value.includes(novel.id)

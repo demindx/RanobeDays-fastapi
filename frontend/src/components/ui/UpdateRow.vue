@@ -26,7 +26,7 @@ const chapter = computed(() => {
 <template>
   <RouterLink
     :to="href"
-    class="glass-row glass-interactive flex min-h-[84px] items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4"
+    class="glass-row glass-interactive flex min-h-[82px] items-center gap-3 px-3 py-2.5 sm:min-h-[100px] sm:gap-4 sm:px-4"
   >
     <div class="w-12 shrink-0 sm:w-14">
       <NovelCover
@@ -37,14 +37,25 @@ const chapter = computed(() => {
     </div>
     <div class="min-w-0 flex-1">
       <p
-        class="line-clamp-2 text-[14px] font-medium leading-snug text-[var(--rg-text)] sm:text-[16px]"
+        class="line-clamp-2 text-[13px] font-medium leading-snug text-[var(--rg-text)] sm:text-[17px]"
       >
         {{ props.update.novelTitle || props.update.title }}
       </p>
       <p v-if="chapter.detail" class="mt-1 line-clamp-1 text-[11px] text-muted sm:text-xs">
         {{ chapter.detail }}
       </p>
+      <AppChip
+        :label="chapter.label"
+        active
+        size="sm"
+        class="mt-1.5 h-5 px-2.5 text-[10px] sm:hidden"
+      />
     </div>
-    <AppChip :label="chapter.label" active size="sm" class="h-7 px-3 text-[11px]" />
+    <AppChip
+      :label="chapter.label"
+      active
+      size="sm"
+      class="hidden h-7 shrink-0 px-3 text-[11px] sm:inline-flex"
+    />
   </RouterLink>
 </template>

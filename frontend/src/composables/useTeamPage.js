@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { fetchTeam, fetchTeamUsers, fetchTeamNovels } from '../api/teams'
 import { mapNovelsList, mapTeamMember } from '../api/mapper'
 import { useAsyncState } from './useAsyncState'
+import { profileUser } from '../mocks/profileData'
 
 const TYPE_LABELS = {
   publishers: 'Издательства',
@@ -30,7 +31,28 @@ export const useTeamPage = (teamIdRef) => {
       const result = await run(() =>
         Promise.all([fetchTeam(id), fetchTeamUsers(id), fetchTeamNovels(id)]),
       )
-      if (!result) return
+      if (!result) {
+        const mockTeam = profileUser.teams.find((item) => String(item.id) === String(id))
+        if (mockTeam) {
+          error.value = null
+          team.value = {
+            id: mockTeam.id,
+            name: mockTeam.name,
+            slug: '',
+            type: 'translators',
+            typeLabel: 'Переводчики',
+            shortDescription: `${mockTeam.name} — команда переводчиков RanobeDays`,
+            description: `${mockTeam.name} работает над переводом новелл на русский язык.`,
+            createdAt: '15.09.2024',
+            stats: {
+              membersCount: mockTeam.memberCount || 0,
+              novelsCount: 0,
+              chaptersTotal: 0,
+            },
+          }
+        }
+        return
+      }
       const [teamData, membersData, novelsData] = result
       team.value = {
         id: teamData.id,

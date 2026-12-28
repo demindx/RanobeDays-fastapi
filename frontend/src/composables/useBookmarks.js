@@ -23,6 +23,15 @@ export const useBookmarks = () => {
   const activeBookmark = computed(
     () => sortedBookmarks.value.find((bookmark) => bookmark.id === activeBookmarkId.value) || null,
   )
+  const allItems = computed(() =>
+    sortedBookmarks.value.flatMap((bookmark) =>
+      bookmark.items.map((item) => ({
+        ...item,
+        bookmarkId: bookmark.id,
+        bookmarkName: bookmark.name,
+      })),
+    ),
+  )
 
   const setActive = (bookmarkId) => {
     if (!sortedBookmarks.value.some((bookmark) => bookmark.id === bookmarkId)) return
@@ -86,6 +95,7 @@ export const useBookmarks = () => {
     bookmarks: sortedBookmarks,
     activeBookmark,
     activeBookmarkId,
+    allItems,
     isSettingsOpen,
     setActive,
     openSettings,

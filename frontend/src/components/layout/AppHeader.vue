@@ -1,5 +1,6 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import Icon from '../icons/Icon.vue'
 import NavBookmarkIcon from '../icons/NavBookmarkIcon.vue'
 import NotificationBellIcon from '../icons/NotificationBellIcon.vue'
@@ -8,14 +9,18 @@ import AppButton from '../shared/AppButton.vue'
 import AppSearchInput from '../shared/AppSearchInput.vue'
 import ThemeToggle from '../shared/ThemeToggle.vue'
 import { useAuth } from '../../composables/useAuth'
+import { useProfile } from '../../composables/useProfile'
 import { navLinks } from '../../constants/navigation'
 
+const route = useRoute()
 const { isAuthenticated, user, hasUnreadNotifications, isAuthModalOpen } = useAuth()
+const { isSettingsOpen } = useProfile()
 const links = navLinks.filter((link) => link.to !== '/bookmarks')
+const hideMobileSearch = computed(() => route.name === 'profile' && isSettingsOpen.value)
 </script>
 
 <template>
-  <header class="px-4 pb-2 pt-3 md:hidden sm:px-5">
+  <header v-if="!hideMobileSearch" class="px-4 pb-2 pt-3 md:hidden sm:px-5">
     <AppSearchInput />
   </header>
 
