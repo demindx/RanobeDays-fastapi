@@ -1,7 +1,7 @@
-import { get, post } from './client'
+import { get, post, getAllPages } from './client'
 
 export function fetchLanguages() {
-  return get('/api/v1/lang/')
+  return getAllPages('/api/v1/lang/')
 }
 
 export function fetchLanguage(id) {

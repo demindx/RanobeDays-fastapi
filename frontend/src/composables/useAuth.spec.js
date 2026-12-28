@@ -8,7 +8,7 @@ const authApi = vi.hoisted(() => ({
 }))
 
 vi.mock('../api/auth', () => authApi)
-vi.mock('../api/client', () => ({ hasAuthToken: () => false }))
+vi.mock('../api/client', () => ({ hasAuthToken: () => false, getAuthUserId: () => 1 }))
 
 import { useAuth } from './useAuth'
 

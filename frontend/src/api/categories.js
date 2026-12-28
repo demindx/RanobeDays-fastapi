@@ -1,7 +1,7 @@
-import { get, post, patch, del } from './client'
+import { get, post, patch, del, getAllPages } from './client'
 
 export function fetchCategories() {
-  return get('/api/v1/category/')
+  return getAllPages('/api/v1/category/')
 }
 
 export function fetchCategoryById(id) {

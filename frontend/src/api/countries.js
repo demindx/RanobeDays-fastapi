@@ -1,7 +1,7 @@
-import { get, post } from './client'
+import { get, post, getAllPages } from './client'
 
 export function fetchCountries() {
-  return get('/api/v1/country/')
+  return getAllPages('/api/v1/country/')
 }
 
 export function fetchCountry(id) {

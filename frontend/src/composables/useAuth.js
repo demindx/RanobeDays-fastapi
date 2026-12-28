@@ -1,6 +1,8 @@
 import { computed, reactive, ref } from 'vue'
 import { loginUser, registerUser, logoutUser, fetchProfile } from '../api/auth'
-import { hasAuthToken } from '../api/client'
+import { hasAuthToken, getAuthUserId } from '../api/client'
+
+const resolveUserId = () => (typeof getAuthUserId === 'function' ? getAuthUserId() : null)
 
 const AUTH_KEY = 'ranobe-auth'
 
@@ -49,8 +51,11 @@ const restoreState = () => {
     if (parsed?.user) {
       state.user = {
         ...parsed.user,
+        id: parsed.user.id ?? resolveUserId(),
         avatarUrl: parsed.user.avatarUrl || null,
         email: parsed.user.email || '',
+        role: parsed.user.role || '',
+        readedChapters: parsed.user.readedChapters ?? 0,
         settings: {
           blacklistedGenres: parsed.user.settings?.blacklistedGenres || [],
           blacklistedTags: parsed.user.settings?.blacklistedTags || [],
@@ -67,12 +72,15 @@ const restoreState = () => {
 
 restoreState()
 
-const toUser = (profile) => {
+const toUser = (profile, id = resolveUserId()) => {
   if (!profile) return null
   return {
+    id: id ?? profile.id ?? null,
     login: profile.user_profile?.nickname || profile.login || '',
     avatarUrl: profile.avatar_url || null,
     email: profile.email || '',
+    role: profile.role || '',
+    readedChapters: profile.user_profile?.readed_chapters ?? 0,
     settings: {
       blacklistedGenres: profile.settings?.blacklisted_genres || [],
       blacklistedTags: profile.settings?.blacklisted_tags || [],
@@ -118,6 +126,9 @@ const register = async (loginValue, emailValue, passwordValue) => {
   if (!loginNormalized || !emailValue || !passwordValue) {
     return { ok: false, error: 'Заполните все поля.' }
   }
+  if (passwordValue.length < 8) {
+    return { ok: false, error: 'Пароль должен быть не короче 8 символов.' }
+  }
 
   let sessionCreated = false
   try {
@@ -160,6 +171,19 @@ const updateUser = (partial) => {
   saveState()
 }
 
+const refreshProfile = async () => {
+  if (!hasAuthToken()) return false
+  try {
+    const profile = await fetchProfile()
+    state.user = toUser(profile, getAuthUserId())
+    state.isAuthenticated = true
+    saveState()
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const useAuth = () => ({
   isAuthenticated: computed(() => state.isAuthenticated),
   user: computed(() => state.user),
@@ -169,4 +193,5 @@ export const useAuth = () => ({
   register,
   logout,
   updateUser,
+  refreshProfile,
 })

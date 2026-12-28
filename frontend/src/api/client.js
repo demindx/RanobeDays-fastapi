@@ -37,6 +37,49 @@ export function hasAuthToken() {
   return !!authToken
 }
 
+export function getAuthUserId() {
+  if (!authToken) return null
+  try {
+    const payload = authToken.split('.')[1]
+    if (!payload) return null
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
+    const decoded = JSON.parse(atob(padded))
+    const id = Number(decoded?.sub)
+    return Number.isFinite(id) ? id : (decoded?.sub ?? null)
+  } catch {
+    return null
+  }
+}
+
+let refreshPromise = null
+
+async function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${BASE_URL}/api/v1/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          clearAuthToken()
+          return null
+        }
+        const text = await response.text()
+        if (!text) return null
+        const json = JSON.parse(text)
+        const token = json?.data?.access_token || json?.access_token
+        if (token) setAuthToken(token)
+        return token || null
+      })
+      .catch(() => null)
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
 export class ApiError extends Error {
   constructor(message, status, data) {
     super(message)
@@ -46,7 +89,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(endpoint, options = {}) {
+export async function request(endpoint, options = {}, canRetry = true) {
   const url = `${BASE_URL}${endpoint}`
   const headers = {
     ...options.headers,
@@ -77,6 +120,13 @@ export async function request(endpoint, options = {}) {
     response = await fetch(url, config)
   } catch (err) {
     throw new ApiError(err.message || 'Сетевая ошибка', 0, null)
+  }
+
+  if (response.status === 401 && canRetry && !endpoint.startsWith('/api/v1/auth/') && authToken) {
+    const refreshed = await refreshAccessToken()
+    if (refreshed) {
+      return request(endpoint, options, false)
+    }
   }
 
   if (!response.ok) {
@@ -127,4 +177,21 @@ export function patch(endpoint, body, options = {}) {
 
 export function del(endpoint, options = {}) {
   return request(endpoint, { ...options, method: 'DELETE' })
+}
+
+export async function getAllPages(endpoint, options = {}) {
+  const limit = 100
+  const separator = endpoint.includes('?') ? '&' : '?'
+  let offset = 0
+  let pages = 0
+  const all = []
+  while (pages < 100) {
+    const page = await get(`${endpoint}${separator}limit=${limit}&offset=${offset}`, options)
+    if (!Array.isArray(page) || !page.length) break
+    all.push(...page)
+    if (page.length < limit) break
+    offset += limit
+    pages += 1
+  }
+  return all
 }

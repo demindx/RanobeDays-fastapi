@@ -1,11 +1,11 @@
-import { get, patch } from './client'
+import { get, patch, getAllPages } from './client'
 
 export function fetchMe() {
   return get('/api/v1/users/me')
 }
 
 export function fetchUsers() {
-  return get('/api/v1/users/')
+  return getAllPages('/api/v1/users/')
 }
 
 export function fetchUserById(id) {

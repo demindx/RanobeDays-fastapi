@@ -1,11 +1,15 @@
 import { computed, ref } from 'vue'
 import { useAuth } from './useAuth'
+import { updateUserProfile } from '../api/users'
+import { fetchTeams, fetchTeamUsers } from '../api/teams'
 import { profileUser, calendarData, userBookmarks, userComments } from '../mocks/profileData'
 
 const calendar = ref(calendarData)
 const bookmarks = ref(userBookmarks)
 const comments = ref(userComments)
 const isSettingsOpen = ref(false)
+const teams = ref([])
+const teamsLoading = ref(false)
 
 export function useProfile() {
   const { user: authUser, updateUser } = useAuth()
@@ -15,21 +19,67 @@ export function useProfile() {
     if (!auth) return null
     return {
       ...auth,
-      id: profileUser.id,
       joinDate: profileUser.joinDate,
-      stats: profileUser.stats,
-      teams: profileUser.teams,
+      stats: {
+        ...profileUser.stats,
+        chaptersRead: auth.readedChapters ?? profileUser.stats.chaptersRead,
+      },
+      teams: teams.value,
     }
   })
 
-  const updateNickname = (nextName) => {
+  const loadTeams = async () => {
+    const auth = authUser.value
+    if (!auth?.email) {
+      teams.value = []
+      return
+    }
+    teamsLoading.value = true
+    try {
+      const list = await fetchTeams()
+      const withUsers = await Promise.all(
+        list.map(async (team) => {
+          const members = await fetchTeamUsers(team.id)
+          return { ...team, members }
+        }),
+      )
+      teams.value = withUsers
+        .filter((team) =>
+          team.members.some(
+            (member) =>
+              String(member?.user?.email || member?.email || '').toLowerCase() ===
+              String(auth.email).toLowerCase(),
+          ),
+        )
+        .map((team) => ({
+          id: team.id,
+          name: team.name,
+          memberCount: team.members.length,
+        }))
+    } catch {
+      teams.value = []
+    } finally {
+      teamsLoading.value = false
+    }
+  }
+
+  const updateNickname = async (nextName) => {
     const trimmed = nextName.trim()
     if (!trimmed) return { ok: false, error: 'Никнейм не может быть пустым.' }
     if (trimmed.length < 2) return { ok: false, error: 'Никнейм должен быть не короче 2 символов.' }
     if (trimmed.length > 24)
       return { ok: false, error: 'Никнейм должен быть не длиннее 24 символов.' }
-    updateUser({ login: trimmed })
-    return { ok: true }
+    const id = authUser.value?.id
+    if (!id) {
+      return { ok: false, error: 'Не удалось определить ID пользователя.' }
+    }
+    try {
+      const profile = await updateUserProfile(id, { nickname: trimmed })
+      updateUser({ login: profile?.nickname || trimmed })
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Не удалось сохранить никнейм.' }
+    }
   }
 
   const downscaleAvatar = (file) =>
@@ -75,15 +125,14 @@ export function useProfile() {
     if (!trimmed) return { ok: false, error: 'Email не может быть пустым.' }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed))
       return { ok: false, error: 'Некорректный формат email.' }
-    updateUser({ email: trimmed })
-    return { ok: true }
+    return { ok: false, error: 'Смена email пока недоступна на сервере.' }
   }
 
   const updatePassword = (currentPassword, newPassword) => {
     if (!currentPassword) return { ok: false, error: 'Введите текущий пароль.' }
-    if (!newPassword || newPassword.length < 6)
-      return { ok: false, error: 'Новый пароль должен быть не короче 6 символов.' }
-    return { ok: true }
+    if (!newPassword || newPassword.length < 8)
+      return { ok: false, error: 'Новый пароль должен быть не короче 8 символов.' }
+    return { ok: false, error: 'Смена пароля пока недоступна на сервере.' }
   }
 
   const toggleGenreBlacklist = (genre) => {
@@ -120,6 +169,9 @@ export function useProfile() {
     calendar,
     bookmarks,
     comments,
+    teams,
+    teamsLoading,
+    loadTeams,
     isSettingsOpen,
     updateNickname,
     updateAvatar,
