@@ -1,3 +1,6 @@
+from src.teams.models import TeamUserRole
+
+
 def novel_payload(team_id, language_id, country_id, **overrides):
     payload = {
         "title": "Test Novel",
@@ -16,9 +19,10 @@ def novel_payload(team_id, language_id, country_id, **overrides):
 async def _seed_basics(seed):
     user, _ = await seed.user()
     team = await seed.team(user.id)
+    await seed.membership(team.id, user.id, role=TeamUserRole.CREATOR)
     language = await seed.language()
     country = await seed.country()
-    return team, language, country
+    return user, team, language, country
 
 
 async def test_list_novels_empty(client):
@@ -27,17 +31,19 @@ async def test_list_novels_empty(client):
     assert resp.json()["data"] == []
 
 
-async def test_create_novel(client, seed):
-    team, language, country = await _seed_basics(seed)
+async def test_create_novel(client, seed, make_auth_headers):
+    user, team, language, country = await _seed_basics(seed)
     resp = await client.post(
-        "/api/v1/novel/", json=novel_payload(team.id, language.id, country.id)
+        "/api/v1/novel/",
+        json=novel_payload(team.id, language.id, country.id),
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 200
     assert resp.json()["data"]["title"] == "Test Novel"
 
 
 async def test_get_novel_by_id(client, seed):
-    team, language, country = await _seed_basics(seed)
+    _, team, language, country = await _seed_basics(seed)
     novel = await seed.novel(team.id, language.id, country.id, title="Seed Novel")
 
     resp = await client.get(f"/api/v1/novel/{novel.id}")
@@ -46,7 +52,7 @@ async def test_get_novel_by_id(client, seed):
 
 
 async def test_list_novels(client, seed):
-    team, language, country = await _seed_basics(seed)
+    _, team, language, country = await _seed_basics(seed)
     await seed.novel(team.id, language.id, country.id)
     await seed.novel(team.id, language.id, country.id, title="Second")
 
@@ -60,65 +66,75 @@ async def test_get_novel_not_found(client):
     assert resp.status_code == 404
 
 
-async def test_update_novel(client, seed):
-    team, language, country = await _seed_basics(seed)
+async def test_update_novel(client, seed, make_auth_headers):
+    user, team, language, country = await _seed_basics(seed)
     novel = await seed.novel(team.id, language.id, country.id)
 
-    resp = await client.patch(f"/api/v1/novel/{novel.id}", json={"title": "Updated"})
+    resp = await client.patch(
+        f"/api/v1/novel/{novel.id}",
+        json={"title": "Updated"},
+        headers=make_auth_headers(user.id),
+    )
     assert resp.status_code == 200
     assert resp.json()["data"]["title"] == "Updated"
 
 
-async def test_delete_novel(client, seed):
-    team, language, country = await _seed_basics(seed)
+async def test_delete_novel(client, seed, make_auth_headers):
+    user, team, language, country = await _seed_basics(seed)
     novel = await seed.novel(team.id, language.id, country.id)
 
-    resp = await client.delete(f"/api/v1/novel/{novel.id}")
+    resp = await client.delete(
+        f"/api/v1/novel/{novel.id}", headers=make_auth_headers(user.id)
+    )
     assert resp.status_code == 200
 
     get_resp = await client.get(f"/api/v1/novel/{novel.id}")
     assert get_resp.status_code == 404
 
 
-async def test_create_novel_invalid_type(client, seed):
-    team, language, country = await _seed_basics(seed)
+async def test_create_novel_invalid_type(client, seed, make_auth_headers):
+    user, team, language, country = await _seed_basics(seed)
     resp = await client.post(
         "/api/v1/novel/",
         json=novel_payload(team.id, language.id, country.id, type="unknown"),
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 422
 
 
-async def test_create_novel_invalid_publish_date(client, seed):
-    team, language, country = await _seed_basics(seed)
+async def test_create_novel_invalid_publish_date(client, seed, make_auth_headers):
+    user, team, language, country = await _seed_basics(seed)
     resp = await client.post(
         "/api/v1/novel/",
         json=novel_payload(team.id, language.id, country.id, publish_date="not-a-date"),
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 422
 
 
-async def test_create_novel_invalid_age_limit(client, seed):
-    team, language, country = await _seed_basics(seed)
+async def test_create_novel_invalid_age_limit(client, seed, make_auth_headers):
+    user, team, language, country = await _seed_basics(seed)
     resp = await client.post(
         "/api/v1/novel/",
         json=novel_payload(team.id, language.id, country.id, age_limit="sixteen"),
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 422
 
 
-async def test_create_novel_unknown_team(client, seed):
-    user, _ = await seed.user()
+async def test_create_novel_unknown_team(client, seed, admin_headers):
     language = await seed.language()
     country = await seed.country()
     resp = await client.post(
-        "/api/v1/novel/", json=novel_payload(999999, language.id, country.id)
+        "/api/v1/novel/",
+        json=novel_payload(999999, language.id, country.id),
+        headers=admin_headers,
     )
     assert resp.status_code == 400
 
 
 async def test_list_novels_pagination(client, seed):
-    team, language, country = await _seed_basics(seed)
+    _, team, language, country = await _seed_basics(seed)
     for i in range(3):
         await seed.novel(team.id, language.id, country.id, title=f"Novel {i}")
 
@@ -131,7 +147,7 @@ async def test_list_novels_pagination(client, seed):
 
 
 async def test_novel_response_shape(client, seed):
-    team, language, country = await _seed_basics(seed)
+    _, team, language, country = await _seed_basics(seed)
     novel = await seed.novel(team.id, language.id, country.id)
 
     resp = await client.get(f"/api/v1/novel/{novel.id}")
@@ -146,9 +162,9 @@ async def test_novel_response_shape(client, seed):
     assert data["type"] == "original"
 
 
-async def test_delete_novel_not_found_is_idempotent(client):
-    resp = await client.delete("/api/v1/novel/999999")
-    assert resp.status_code == 200
+async def test_delete_novel_not_found(client, admin_headers):
+    resp = await client.delete("/api/v1/novel/999999", headers=admin_headers)
+    assert resp.status_code == 404
 
 
 async def test_novels_wrong_method(client):

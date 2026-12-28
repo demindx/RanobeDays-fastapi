@@ -253,17 +253,80 @@ TEAM_MUTATIONS = [
 ]
 
 
-async def test_create_team_requires_auth(client, seed):
-    data = await _seed_domain(seed)
+async def test_create_team_requires_auth(client):
     resp = await client.post(
         "/api/v1/teams/",
         json={
-            "creator_id": data["owner"].id,
             "name": "Anon Team",
             "type": "translators",
         },
     )
     assert resp.status_code == 401
+
+
+async def test_add_user_with_creator_role_forbidden(client, seed):
+    data = await _seed_domain(seed)
+    resp = await client.patch(
+        f"/api/v1/teams/{data['team'].id}/users",
+        json={"user_id": data["outsider"].id, "role": "creator"},
+        headers=auth_headers(data["owner"].id),
+    )
+    assert resp.status_code == 403
+
+
+async def test_remove_team_creator_forbidden(client, seed):
+    data = await _seed_domain(seed)
+    resp = await client.delete(
+        f"/api/v1/teams/{data['team'].id}/users/{data['owner'].id}",
+        headers=auth_headers(data["owner"].id),
+    )
+    assert resp.status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("method", "path_factory", "payload_factory"),
+    [
+        pytest.param(
+            "PATCH",
+            lambda d: f"/api/v1/teams/{d['team'].id}",
+            lambda d: {"name": "Hacked"},
+            id="PATCH /teams/{id}",
+        ),
+        pytest.param(
+            "PATCH",
+            lambda d: f"/api/v1/teams/{d['team'].id}/users",
+            lambda d: {"user_id": d["outsider"].id, "role": "manager"},
+            id="PATCH /teams/{id}/users",
+        ),
+        pytest.param(
+            "DELETE",
+            lambda d: f"/api/v1/teams/{d['team'].id}/users/{d['newbie'].id}",
+            lambda d: None,
+            id="DELETE /teams/{id}/users/{user_id}",
+        ),
+    ],
+)
+async def test_team_mutations_allowed_for_admin(
+    client, seed, method, path_factory, payload_factory
+):
+    data = await _seed_domain(seed)
+    resp = await client.request(
+        method,
+        path_factory(data),
+        json=payload_factory(data),
+        headers=auth_headers(data["admin"].id),
+    )
+    assert resp.status_code == 200
+
+
+async def test_delete_team_allowed_for_admin(client, seed):
+    data = await _seed_domain(seed)
+    empty_team = await seed.team(data["owner"].id, name="Empty Team")
+    resp = await client.delete(
+        f"/api/v1/teams/{empty_team.id}",
+        headers=auth_headers(data["admin"].id),
+    )
+    assert resp.status_code == 200
 
 
 @pytest.mark.parametrize(("method", "path_factory", "payload_factory"), TEAM_MUTATIONS)
@@ -431,3 +494,14 @@ async def test_update_other_user_profile_forbidden(client, seed):
         headers=auth_headers(data["outsider"].id),
     )
     assert resp.status_code == 403
+
+
+async def test_admin_can_update_other_user_profile(client, seed):
+    data = await _seed_domain(seed)
+    resp = await client.patch(
+        f"/api/v1/users/{data['owner_profile'].id}/profile",
+        json={"nickname": "Admin Renamed"},
+        headers=auth_headers(data["admin"].id),
+    )
+    assert resp.status_code == 200
+    assert resp.json()["data"]["nickname"] == "Admin Renamed"

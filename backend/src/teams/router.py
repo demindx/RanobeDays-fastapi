@@ -20,7 +20,7 @@ router = APIRouter(prefix="/teams", tags=["teams"])
 async def create_team_handler(
     user: CurrentUser, service: TeamServiceDep, data: TeamCreate
 ) -> GenericResponse[TeamResponse]:
-    team = await service.create(data)
+    team = await service.create(data, user)
 
     team = TeamResponse.model_validate(team)
 

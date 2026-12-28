@@ -8,6 +8,7 @@ import pytest_asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from src.auth.utils import generate_jwt_token
 from src.category.model import Category, CategoryTypeEnum
 from src.chapter.models import Chapter
 from src.core.database import get_db_session
@@ -242,3 +243,22 @@ class Seed:
 @pytest_asyncio.fixture
 async def seed(db_session) -> AsyncIterator[Seed]:
     yield Seed(db_session)
+
+
+@pytest.fixture
+def make_auth_headers():
+    def _make(user_id: int) -> dict[str, str]:
+        return {"Authorization": f"Bearer {generate_jwt_token(user_id)}"}
+
+    return _make
+
+
+@pytest_asyncio.fixture
+async def admin_headers(seed, make_auth_headers) -> dict[str, str]:
+    admin, _ = await seed.user(
+        login="fixture_admin",
+        email="fixture_admin@example.com",
+        nickname="Fixture Admin",
+        role=UserRoleEnum.ADMIN,
+    )
+    return make_auth_headers(admin.id)

@@ -2,7 +2,7 @@ from typing import override
 
 from src.auth.exceptions import ForbiddenError, NotAuthenticated
 from src.core.service import AbstractService
-from src.users.models import User, UserProfile
+from src.users.models import User, UserProfile, UserRoleEnum
 from src.users.repository import UserProfileRepository, UserRepository
 from src.users.schemas import (
     UserPasswordUpdate,
@@ -48,7 +48,7 @@ class UserProfileService(
         if not user:
             raise NotAuthenticated
 
-        if user.user_profile.id != id:
+        if user.user_profile.id != id and user.role != UserRoleEnum.ADMIN:
             raise ForbiddenError
 
         return await super().update(id, data)

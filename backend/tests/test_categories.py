@@ -4,9 +4,11 @@ async def test_list_categories_empty(client):
     assert resp.json()["data"] == []
 
 
-async def test_create_category(client):
+async def test_create_category(client, admin_headers):
     resp = await client.post(
-        "/api/v1/category/", json={"name": "Fantasy", "type": "genre"}
+        "/api/v1/category/",
+        json={"name": "Fantasy", "type": "genre"},
+        headers=admin_headers,
     )
     assert resp.status_code == 200
     assert resp.json()["data"]["name"] == "Fantasy"
@@ -25,26 +27,32 @@ async def test_get_category_not_found(client):
     assert resp.status_code == 404
 
 
-async def test_update_category(client, seed):
+async def test_update_category(client, seed, admin_headers):
     category = await seed.category()
     resp = await client.patch(
-        f"/api/v1/category/{category.id}", json={"name": "Sci-Fi"}
+        f"/api/v1/category/{category.id}",
+        json={"name": "Sci-Fi"},
+        headers=admin_headers,
     )
     assert resp.status_code == 200
     assert resp.json()["data"]["name"] == "Sci-Fi"
 
 
-async def test_delete_category(client, seed):
+async def test_delete_category(client, seed, admin_headers):
     category = await seed.category()
-    resp = await client.delete(f"/api/v1/category/{category.id}")
+    resp = await client.delete(
+        f"/api/v1/category/{category.id}", headers=admin_headers
+    )
     assert resp.status_code == 200
 
     get_resp = await client.get(f"/api/v1/category/{category.id}")
     assert get_resp.status_code == 404
 
 
-async def test_create_category_invalid_type(client):
+async def test_create_category_invalid_type(client, admin_headers):
     resp = await client.post(
-        "/api/v1/category/", json={"name": "X", "type": "unknown"}
+        "/api/v1/category/",
+        json={"name": "X", "type": "unknown"},
+        headers=admin_headers,
     )
     assert resp.status_code == 422

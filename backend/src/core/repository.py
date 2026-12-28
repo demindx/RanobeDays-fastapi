@@ -111,6 +111,10 @@ class PostgresRepository[ModelType: Base[Any], UpdateSchema: BaseModel](
     async def update_instance(
         self, instance: ModelType, data: UpdateSchema
     ) -> ModelType:
+        for field, value in data.model_dump(exclude_unset=True).items():
+            if hasattr(instance, field):
+                setattr(instance, field, value)
+
         try:
             await self.session.flush()
             await self.session.refresh(instance)

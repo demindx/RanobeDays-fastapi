@@ -12,7 +12,6 @@ TeamName = Annotated[
 
 
 class TeamCreate(SchemaBase):
-    creator_id: int
     name: TeamName
     type: TeamType
 

@@ -98,7 +98,7 @@ REQUEST_SCHEMA_CASES: list[tuple[type[BaseModel], dict]] = [
         },
     ),
     (NovelUpdate, {"title": "Novel"}),
-    (TeamCreate, {"creator_id": 1, "name": "Team", "type": "translators"}),
+    (TeamCreate, {"name": "Team", "type": "translators"}),
     (TeamUpdate, {"name": "Team"}),
     (TeamAddUser, {"user_id": 1, "role": "manager"}),
 ]

@@ -1,14 +1,13 @@
 from typing import override
 
 from src.auth.exceptions import ForbiddenError, NotAuthenticated
-from src.core.exceptions import InvalidReference, NotFound
 from src.core.schemas import Pagination
 from src.core.service import AbstractService
 from src.novel.models import Novel
 from src.teams.models import Team, TeamUserRole, TeamUsers
 from src.teams.repository import TeamRepository
 from src.teams.schemas import TeamAddUser, TeamCreate, TeamUpdate
-from src.users.models import User
+from src.users.models import User, UserRoleEnum
 from src.users.repository import UserRepository
 
 
@@ -30,7 +29,10 @@ class TeamService(AbstractService[Team, TeamCreate, TeamUpdate, TeamRepository])
     async def add_user(self, id: int, user: User, data: TeamAddUser):
         creator_id = await self.repo.get_creator_id(id)
 
-        if user.id != creator_id:
+        if data.role == TeamUserRole.CREATOR:
+            raise ForbiddenError
+
+        if user.id != creator_id and user.role != UserRoleEnum.ADMIN:
             raise ForbiddenError
 
         await self.repo.add_user(id, data)
@@ -38,7 +40,10 @@ class TeamService(AbstractService[Team, TeamCreate, TeamUpdate, TeamRepository])
     async def remove_user(self, id: int, user: User, user_id: int) -> None:
         creator_id = await self.repo.get_creator_id(id)
 
-        if user.id != creator_id:
+        if user_id == creator_id:
+            raise ForbiddenError
+
+        if user.id != creator_id and user.role != UserRoleEnum.ADMIN:
             raise ForbiddenError
 
         await self.repo.remove_user(id, user_id)
@@ -51,10 +56,9 @@ class TeamService(AbstractService[Team, TeamCreate, TeamUpdate, TeamRepository])
         if not user:
             raise NotAuthenticated
 
-        if user.id != data.creator_id:
-            raise ValueError("User id does not match creator id")
-
-        team = await super().create(data)
+        team = Team.from_data(data)
+        team.creator_id = user.id
+        team = await self.repo.create(team)
 
         team_add_user = TeamAddUser(role=TeamUserRole.CREATOR, user_id=user.id)
 
@@ -69,7 +73,7 @@ class TeamService(AbstractService[Team, TeamCreate, TeamUpdate, TeamRepository])
 
         creator_id = await self.repo.get_creator_id(id)
 
-        if user.id != creator_id:
+        if user.id != creator_id and user.role != UserRoleEnum.ADMIN:
             raise ForbiddenError
 
         return await super().update(id, data)
@@ -81,7 +85,7 @@ class TeamService(AbstractService[Team, TeamCreate, TeamUpdate, TeamRepository])
 
         creator_id = await self.repo.get_creator_id(id)
 
-        if user.id != creator_id:
+        if user.id != creator_id and user.role != UserRoleEnum.ADMIN:
             raise ForbiddenError
 
         return await super().delete(id)
