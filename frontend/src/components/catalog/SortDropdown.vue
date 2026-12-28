@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
+import CheckIcon from '../icons/CheckIcon.vue'
 
 const props = defineProps({
   modelValue: { type: String, default: 'popular' },
@@ -70,20 +71,7 @@ useClickOutside(rootRef, isOpen, close)
         @click="select(option.value)"
       >
         <span>{{ option.label }}</span>
-        <svg
-          v-if="option.value === props.modelValue"
-          class="h-4 w-4"
-          viewBox="0 0 16 16"
-          fill="none"
-        >
-          <path
-            d="M3 8.5L6.5 12L13 4.5"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <CheckIcon v-if="option.value === props.modelValue" />
       </button>
     </div>
   </div>

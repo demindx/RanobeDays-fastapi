@@ -2,10 +2,9 @@ import { computed, ref } from 'vue'
 import { useAuth } from './useAuth'
 import { updateUserProfile } from '../api/users'
 import { fetchTeams, fetchTeamUsers } from '../api/teams'
-import { profileUser, calendarData, userBookmarks, userComments } from '../mocks/profileData'
+import { profileUser, calendarData, userComments } from '../mocks/profileData'
 
 const calendar = ref(calendarData)
-const bookmarks = ref(userBookmarks)
 const comments = ref(userComments)
 const isSettingsOpen = ref(false)
 const teams = ref([])
@@ -120,14 +119,6 @@ export function useProfile() {
     }
   }
 
-  const updateEmail = (newEmail) => {
-    const trimmed = newEmail.trim()
-    if (!trimmed) return { ok: false, error: 'Email не может быть пустым.' }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed))
-      return { ok: false, error: 'Некорректный формат email.' }
-    return { ok: false, error: 'Смена email пока недоступна на сервере.' }
-  }
-
   const updatePassword = (currentPassword, newPassword) => {
     if (!currentPassword) return { ok: false, error: 'Введите текущий пароль.' }
     if (!newPassword || newPassword.length < 8)
@@ -167,7 +158,6 @@ export function useProfile() {
   return {
     user,
     calendar,
-    bookmarks,
     comments,
     teams,
     teamsLoading,
@@ -175,7 +165,6 @@ export function useProfile() {
     isSettingsOpen,
     updateNickname,
     updateAvatar,
-    updateEmail,
     updatePassword,
     toggleGenreBlacklist,
     toggleTagBlacklist,

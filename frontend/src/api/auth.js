@@ -32,17 +32,3 @@ export async function logoutUser() {
 export function fetchProfile() {
   return get('/api/v1/users/me')
 }
-
-export async function refreshToken() {
-  try {
-    const data = await post('/api/v1/auth/refresh')
-    const token = data?.access_token
-    if (token) {
-      setAuthToken(token)
-    }
-    return data
-  } catch {
-    clearAuthToken()
-    return null
-  }
-}
