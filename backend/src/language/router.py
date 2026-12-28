@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from src.auth.dependencies import AdminUser
 from src.core.dependencies import PaginationDep
 from src.core.schemas import GenericPaginationResponse, GenericResponse
 from src.language.dependencies import LanguageServiceDep
@@ -23,7 +24,7 @@ async def get_languages(
 
 @router.post("/")
 async def create_language(
-    data: LanguageCreate, service: LanguageServiceDep
+    admin: AdminUser, data: LanguageCreate, service: LanguageServiceDep
 ) -> GenericResponse[LanguageResponse]:
     language = await service.create(data)
 
@@ -45,7 +46,7 @@ async def get_language(
 
 @router.patch("/{id}")
 async def update_language(
-    id: int, data: LanguageUpdate, service: LanguageServiceDep
+    id: int, admin: AdminUser, data: LanguageUpdate, service: LanguageServiceDep
 ) -> GenericResponse[LanguageResponse]:
     language = await service.update(id, data)
 
@@ -55,5 +56,7 @@ async def update_language(
 
 
 @router.delete("/{id}")
-async def delete_language(id: int, service: LanguageServiceDep) -> None:
+async def delete_language(
+    id: int, admin: AdminUser, service: LanguageServiceDep
+) -> None:
     await service.delete(id)

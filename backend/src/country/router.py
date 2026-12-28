@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from src.auth.dependencies import AdminUser
 from src.config import config
 from src.core.dependencies import PaginationDep
 from src.core.schemas import GenericPaginationResponse, GenericResponse
@@ -24,7 +25,7 @@ async def get_countries(
 
 @router.post("/")
 async def create_country(
-    data: CountryCreate, service: CountryServiceDep
+    admin: AdminUser, data: CountryCreate, service: CountryServiceDep
 ) -> GenericResponse[CountryResponse]:
     language = await service.create(data)
 
@@ -46,7 +47,7 @@ async def get_country(
 
 @router.patch("/{id}")
 async def update_country(
-    id: int, data: CountryUpdate, service: CountryServiceDep
+    id: int, admin: AdminUser, data: CountryUpdate, service: CountryServiceDep
 ) -> GenericResponse[CountryResponse]:
     language = await service.update(id, data)
 
@@ -56,5 +57,5 @@ async def update_country(
 
 
 @router.delete("/{id}")
-async def delete_country(id: int, service: CountryServiceDep) -> None:
+async def delete_country(id: int, admin: AdminUser, service: CountryServiceDep) -> None:
     await service.delete(id)

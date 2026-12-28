@@ -65,10 +65,12 @@ async def test_get_profile(client, seed):
     assert resp.json()["data"]["nickname"] == "User One"
 
 
-async def test_patch_profile(client, seed):
-    _, profile = await seed.user()
+async def test_patch_profile(client, seed, make_auth_headers):
+    user, profile = await seed.user()
     resp = await client.patch(
-        f"/api/v1/users/{profile.id}/profile", json={"nickname": "Renamed"}
+        f"/api/v1/users/{profile.id}/profile",
+        json={"nickname": "Renamed"},
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 200
     assert resp.json()["data"]["nickname"] == "Renamed"

@@ -2,7 +2,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.exceptions import AlreadyExists
+from src.core.exceptions import AlreadyExists, NotFound
 from src.core.repository import PostgresRepository
 from src.core.schemas import Pagination
 from src.novel.models import Novel
@@ -88,3 +88,13 @@ class TeamRepository(PostgresRepository[Team, TeamUpdate]):
         novels = await self.session.scalars(stmt)
 
         return list(novels.all())
+
+    async def get_creator_id(self, id: int) -> int:
+        stmt = select(Team.creator_id).where(Team.id == id)
+
+        creator_id = await self.session.scalar(stmt)
+
+        if creator_id is None:
+            raise NotFound(Team, "id", id)
+
+        return creator_id

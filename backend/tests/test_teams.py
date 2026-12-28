@@ -4,11 +4,12 @@ async def test_list_teams_empty(client):
     assert resp.json()["data"] == []
 
 
-async def test_create_team(client, seed):
+async def test_create_team(client, seed, make_auth_headers):
     user, _ = await seed.user()
     resp = await client.post(
         "/api/v1/teams/",
-        json={"creator_id": user.id, "name": "Team", "type": "translators"},
+        json={"name": "Team", "type": "translators"},
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 200
     data = resp.json()["data"]
@@ -29,18 +30,24 @@ async def test_get_team_not_found(client):
     assert resp.status_code == 404
 
 
-async def test_update_team(client, seed):
+async def test_update_team(client, seed, make_auth_headers):
     user, _ = await seed.user()
     team = await seed.team(user.id)
-    resp = await client.patch(f"/api/v1/teams/{team.id}", json={"name": "Updated"})
+    resp = await client.patch(
+        f"/api/v1/teams/{team.id}",
+        json={"name": "Updated"},
+        headers=make_auth_headers(user.id),
+    )
     assert resp.status_code == 200
     assert resp.json()["data"]["name"] == "Updated"
 
 
-async def test_delete_team(client, seed):
+async def test_delete_team(client, seed, make_auth_headers):
     user, _ = await seed.user()
     team = await seed.team(user.id)
-    resp = await client.delete(f"/api/v1/teams/{team.id}")
+    resp = await client.delete(
+        f"/api/v1/teams/{team.id}", headers=make_auth_headers(user.id)
+    )
     assert resp.status_code == 200
 
     get_resp = await client.get(f"/api/v1/teams/{team.id}")
@@ -59,34 +66,43 @@ async def test_get_team_users(client, seed):
     assert resp.json()["offset"] == 0
 
 
-async def test_add_user_to_team(client, seed):
+async def test_add_user_to_team(client, seed, make_auth_headers):
     user, _ = await seed.user()
     user2, _ = await seed.user(login="user2", email="user2@example.com")
     team = await seed.team(user.id)
 
     resp = await client.patch(
-        f"/api/v1/teams/{team.id}/users", json={"user_id": user2.id, "role": "manager"}
+        f"/api/v1/teams/{team.id}/users",
+        json={"user_id": user2.id, "role": "manager"},
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 200
 
 
-async def test_add_duplicate_user_to_team(client, seed):
+async def test_add_duplicate_user_to_team(client, seed, make_auth_headers):
     user, _ = await seed.user()
+    user2, _ = await seed.user(login="user2", email="user2@example.com")
     team = await seed.team(user.id)
-    await seed.membership(team.id, user.id)
+    await seed.membership(team.id, user2.id)
 
     resp = await client.patch(
-        f"/api/v1/teams/{team.id}/users", json={"user_id": user.id, "role": "manager"}
+        f"/api/v1/teams/{team.id}/users",
+        json={"user_id": user2.id, "role": "manager"},
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 409
 
 
-async def test_remove_user_from_team(client, seed):
+async def test_remove_user_from_team(client, seed, make_auth_headers):
     user, _ = await seed.user()
+    user2, _ = await seed.user(login="user2", email="user2@example.com")
     team = await seed.team(user.id)
-    await seed.membership(team.id, user.id)
+    await seed.membership(team.id, user2.id)
 
-    resp = await client.delete(f"/api/v1/teams/{team.id}/users/{user.id}")
+    resp = await client.delete(
+        f"/api/v1/teams/{team.id}/users/{user2.id}",
+        headers=make_auth_headers(user.id),
+    )
     assert resp.status_code == 200
 
 
@@ -104,19 +120,24 @@ async def test_get_team_novels(client, seed):
     assert data[0]["title"] == "Novel A"
 
 
-async def test_create_team_invalid_type(client, seed):
+async def test_create_team_invalid_type(client, seed, make_auth_headers):
     user, _ = await seed.user()
     resp = await client.post(
-        "/api/v1/teams/", json={"creator_id": user.id, "name": "Team", "type": "unknown"}
+        "/api/v1/teams/",
+        json={"name": "Team", "type": "unknown"},
+        headers=make_auth_headers(user.id),
     )
     assert resp.status_code == 422
 
 
-async def test_create_team_unknown_creator(client):
+async def test_create_team_rejects_client_creator_id(client, seed, make_auth_headers):
+    user, _ = await seed.user()
     resp = await client.post(
-        "/api/v1/teams/", json={"creator_id": 999999, "name": "Team", "type": "translators"}
+        "/api/v1/teams/",
+        json={"creator_id": user.id, "name": "Team", "type": "translators"},
+        headers=make_auth_headers(user.id),
     )
-    assert resp.status_code == 400
+    assert resp.status_code == 422
 
 
 async def test_get_team_users_empty(client, seed):

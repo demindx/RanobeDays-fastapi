@@ -8,6 +8,7 @@ import pytest_asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from src.auth.utils import generate_jwt_token
 from src.category.model import Category, CategoryTypeEnum
 from src.chapter.models import Chapter
 from src.core.database import get_db_session
@@ -17,7 +18,7 @@ from src.language.models import Language
 from src.main import app
 from src.novel.models import Novel, NovelType
 from src.teams.models import Team, TeamType, TeamUserRole, TeamUsers
-from src.users.models import User, UserProfile
+from src.users.models import User, UserProfile, UserRoleEnum
 from src.users.utils import get_password_hash
 
 TEST_DATABASE_URL = os.environ.get(
@@ -146,9 +147,13 @@ class Seed:
         email: str = "user1@example.com",
         password: str = "password123",
         nickname: str = "User One",
+        role: UserRoleEnum = UserRoleEnum.COMMON,
     ) -> tuple[User, UserProfile]:
         user = User(
-            login=login, email=email, password_hash=get_password_hash(password)
+            login=login,
+            email=email,
+            password_hash=get_password_hash(password),
+            role=role,
         )
         self.session.add(user)
         await self.session.flush()
@@ -238,3 +243,22 @@ class Seed:
 @pytest_asyncio.fixture
 async def seed(db_session) -> AsyncIterator[Seed]:
     yield Seed(db_session)
+
+
+@pytest.fixture
+def make_auth_headers():
+    def _make(user_id: int) -> dict[str, str]:
+        return {"Authorization": f"Bearer {generate_jwt_token(user_id)}"}
+
+    return _make
+
+
+@pytest_asyncio.fixture
+async def admin_headers(seed, make_auth_headers) -> dict[str, str]:
+    admin, _ = await seed.user(
+        login="fixture_admin",
+        email="fixture_admin@example.com",
+        nickname="Fixture Admin",
+        role=UserRoleEnum.ADMIN,
+    )
+    return make_auth_headers(admin.id)

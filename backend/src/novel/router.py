@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from src.auth.dependencies import CurrentUser
 from src.core.dependencies import PaginationDep
 from src.core.schemas import GenericPaginationResponse, GenericResponse
 from src.novel.dependencies import NovelServiceDep
@@ -32,22 +33,22 @@ async def get_novel(
 
 @router.post("/")
 async def create_novel(
-    service: NovelServiceDep, data: NovelCreate
+    service: NovelServiceDep, user: CurrentUser, data: NovelCreate
 ) -> GenericResponse[NovelResponse]:
-    novel = await service.create(data)
+    novel = await service.create(data, user)
 
     return GenericResponse[NovelResponse](data=NovelResponse.model_validate(novel))
 
 
 @router.patch("/{id}")
 async def update_novel(
-    id: int, data: NovelUpdate, service: NovelServiceDep
+    id: int, user: CurrentUser, data: NovelUpdate, service: NovelServiceDep
 ) -> GenericResponse[NovelResponse]:
-    novel = await service.update(id, data)
+    novel = await service.update(id, data, user)
 
     return GenericResponse[NovelResponse](data=NovelResponse.model_validate(novel))
 
 
 @router.delete("/{id}")
-async def delete_novel(id: int, service: NovelServiceDep) -> None:
-    await service.delete(id)
+async def delete_novel(id: int, user: CurrentUser, service: NovelServiceDep) -> None:
+    await service.delete(id, user)

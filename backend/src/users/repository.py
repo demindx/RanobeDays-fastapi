@@ -4,6 +4,7 @@ from typing import override
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, NoResultFound
 
+from src.auth.exceptions import ForbiddenError, NotAuthenticated
 from src.core.exceptions import AlreadyExists, NotFound
 from src.core.repository import PostgresRepository
 from src.users.models import User, UserProfile

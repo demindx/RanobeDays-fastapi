@@ -14,11 +14,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.get("/me")
-async def get_me(
-    user: CurrentUser, session: DbSession
-) -> GenericResponse[UserResponse]:
-    _ = await session.run_sync(lambda _: user.user_profile)
-
+async def get_me(user: CurrentUser) -> GenericResponse[UserResponse]:
     response = UserResponse.model_validate(user)
 
     return GenericResponse[UserResponse](data=response)
@@ -64,10 +60,10 @@ async def get_user_profile_handler(
 
 @router.patch("/{id}/profile")
 async def update_user_profile_handler(
-    service: UserProfileServiceDep, id: int, data: UserProfileUpdate
+    user: CurrentUser, service: UserProfileServiceDep, id: int, data: UserProfileUpdate
 ) -> GenericResponse[UserProfileResponse]:
     """Update user profile"""
-    profile = await service.update(id, data)
+    profile = await service.update(id, data, user)
 
     profile = UserProfileResponse.model_validate(profile)
 

@@ -1,12 +1,13 @@
 from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.core.models import Base, BaseTimestamps
 
 if TYPE_CHECKING:
     from src.chapter.schemas import ChapterCreate  # noqa: F401
+    from src.novel.models import Novel
 
 
 class Chapter(Base["ChapterCreate"], BaseTimestamps):
