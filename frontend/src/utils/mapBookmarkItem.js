@@ -22,5 +22,7 @@ export function mapBookmarkItem(item) {
     tags: novel?.tags ?? [],
     originalLanguage: novel?.originalLanguage ?? '',
     translationLanguage: novel?.translationLanguage ?? '',
+    bookmarkName: item.bookmarkName ?? '',
+    bookmarkId: item.bookmarkId ?? '',
   }
 }

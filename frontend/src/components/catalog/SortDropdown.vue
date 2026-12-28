@@ -32,7 +32,7 @@ useClickOutside(rootRef, isOpen, close)
       aria-haspopup="listbox"
       @click="isOpen = !isOpen"
     >
-      <span class="text-muted">Сортировка:</span>
+      <span class="hidden text-muted sm:inline">Сортировка:</span>
       <span class="font-medium text-[var(--rg-text)]">{{ current?.label || 'Популярное' }}</span>
       <svg
         class="h-3.5 w-3.5 text-muted transition-transform duration-200"

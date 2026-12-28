@@ -4,6 +4,7 @@ import { fetchNovelById } from '../api/novels'
 import { fetchChapters } from '../api/chapters'
 import { mapNovel, mapChaptersList } from '../api/mapper'
 import { useAsyncState } from './useAsyncState'
+import { catalogNovels } from '../mocks/catalogData'
 
 const RATING_KEY = 'ranobe-ratings'
 
@@ -23,8 +24,24 @@ const saveRatings = (ratings) => {
 
 const userRatings = ref(loadRatings())
 
+const normalizeTranslators = (translators = []) =>
+  translators.map((item, index) =>
+    typeof item === 'string'
+      ? {
+          id: `team-${index + 1}`,
+          name: item,
+          subtitle: 'Перевод на русский',
+          chapterRange: '',
+        }
+      : {
+          id: item.id || '',
+          name: item.name || 'Команда перевода',
+          subtitle: item.subtitle || 'Перевод на русский',
+          chapterRange: item.chapterRange || '',
+        },
+  )
+
 export const useNovelPage = (novelIdRef) => {
-  const activeTab = ref('description')
   const selectedBookmarkId = ref('')
   const isBookmarkManuallyCleared = ref(false)
   const { bookmarks } = useBookmarks()
@@ -47,7 +64,21 @@ export const useNovelPage = (novelIdRef) => {
       chapters.value = mapChaptersList(chaptersData).filter(
         (c) => String(c.novel_id) === String(id),
       )
+      const totalChapters = Math.max(
+        chapters.value.length,
+        mapped.totalChapters || 0,
+        chapters.value[chapters.value.length - 1]?.number || 0,
+      )
+      const latest = [...chapters.value].sort((a, b) => Number(b.number) - Number(a.number))[0]
       mapped.chapters = chapters.value
+      mapped.subtitle = [mapped.author, mapped.originalLanguage].filter(Boolean).join(' · ')
+      mapped.typeLabel = mapped.type === 'original' ? 'Оригинал' : 'Перевод'
+      mapped.isHit = mapped.isHit ?? Number(mapped.rating || 0) >= 4.7
+      mapped.votes = mapped.votes ?? 0
+      mapped.totalChapters = totalChapters
+      mapped.currentChapter = mapped.currentChapter || latest?.number || totalChapters
+      mapped.commentsCount = mapped.commentsCount ?? mapped.comments?.length ?? 0
+      mapped.translators = normalizeTranslators(mapped.translators)
       novel.value = mapped
     },
     { immediate: true },
@@ -65,11 +96,6 @@ export const useNovelPage = (novelIdRef) => {
     return (novel.value.readingProgress || 0) > 0 ? 'Продолжить чтение' : 'Читать'
   })
 
-  const setActiveTab = (tab) => {
-    if (tab !== 'description' && tab !== 'chapters') return
-    activeTab.value = tab
-  }
-
   const selectBookmark = (bookmarkId) => {
     selectedBookmarkId.value = String(bookmarkId || '')
     isBookmarkManuallyCleared.value = false
@@ -78,6 +104,11 @@ export const useNovelPage = (novelIdRef) => {
   const removeFromBookmarks = () => {
     selectedBookmarkId.value = ''
     isBookmarkManuallyCleared.value = true
+  }
+
+  const toggleBookmark = () => {
+    if (selectedBookmarkId.value) removeFromBookmarks()
+    else selectBookmark(bookmarkOptions.value[0]?.value || '')
   }
 
   watch(
@@ -107,19 +138,51 @@ export const useNovelPage = (novelIdRef) => {
     saveRatings(userRatings.value)
   }
 
+  const similarNovels = computed(() => {
+    const currentId = String(novelIdRef.value || '')
+    const currentGenres = new Set(novel.value?.genres || [])
+    return catalogNovels
+      .filter((item) => String(item.id) !== currentId)
+      .map((item) => ({
+        ...item,
+        matched: (item.genres || []).filter((genre) => currentGenres.has(genre)).length,
+      }))
+      .sort((a, b) => b.matched - a.matched || Number(b.rating) - Number(a.rating))
+      .slice(0, 3)
+  })
+
+  const ratingBreakdown = computed(() => {
+    const rating = Number(novel.value?.rating || 0)
+    if (!rating) return [0, 0, 0, 0, 0]
+    const five = Math.round((rating / 5) * 70 + 22)
+    const four = Math.max(4, Math.round((100 - five) * 0.62))
+    const three = Math.max(2, Math.round((100 - five - four) * 0.5))
+    const two = Math.max(1, Math.round((100 - five - four - three) * 0.45))
+    const one = Math.max(1, 100 - five - four - three - two)
+    return [five, four, three, two, one].map((value) => Math.min(100, Math.max(0, value)))
+  })
+
+  const chaptersTotal = computed(() => novel.value?.totalChapters || chapters.value.length)
+  const currentChapterNumber = computed(
+    () => novel.value?.currentChapter || chapters.value[chapters.value.length - 1]?.number || 0,
+  )
+
   return {
     novel,
     chapters,
     loading,
     error,
-    activeTab,
     bookmarkOptions,
     selectedBookmarkId,
     readingCtaLabel,
     userRating,
-    setActiveTab,
+    similarNovels,
+    ratingBreakdown,
+    chaptersTotal,
+    currentChapterNumber,
     selectBookmark,
     removeFromBookmarks,
+    toggleBookmark,
     setUserRating,
   }
 }

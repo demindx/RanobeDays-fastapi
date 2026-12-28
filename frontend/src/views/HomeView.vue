@@ -1,10 +1,13 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import HomeHero from '../components/home/HomeHero.vue'
+import MobileHomeCarousel from '../components/home/MobileHomeCarousel.vue'
 import ContinueReadingSection from '../components/home/ContinueReadingSection.vue'
 import LatestUpdatesSection from '../components/home/LatestUpdatesSection.vue'
 import PopularNovelsPanel from '../components/home/PopularNovelsPanel.vue'
 import PopularGenresPanel from '../components/home/PopularGenresPanel.vue'
+import SectionTitle from '../components/ui/SectionTitle.vue'
+import NovelGridCard from '../components/cards/NovelGridCard.vue'
 import AppLoading from '../components/shared/AppLoading.vue'
 import { fetchNovels } from '../api/novels'
 import { fetchChapters } from '../api/chapters'
@@ -15,6 +18,7 @@ import {
   featuredNovels as fallbackFeaturedNovels,
   latestUpdates as fallbackLatestUpdates,
   continueReading as fallbackContinueReading,
+  youMayLike as fallbackYouMayLike,
 } from '../mocks/homePageData'
 
 const POPULAR_GENRES = [
@@ -63,9 +67,24 @@ const normalizeUpdate = (update) => {
   }
 }
 
+const coverStyles = [
+  'from-lime-300 to-emerald-500',
+  'from-emerald-300 to-teal-600',
+  'from-amber-300 to-orange-500',
+  'from-sky-300 to-indigo-500',
+  'from-rose-300 to-pink-600',
+  'from-fuchsia-400 to-purple-700',
+]
+
 const featuredNovels = ref(fallbackFeaturedNovels.map(normalizeNovel))
 const latestUpdates = ref(fallbackLatestUpdates.map(normalizeUpdate))
 const continueReading = ref(fallbackContinueReading)
+const mayLike = ref(
+  fallbackYouMayLike.map((item, index) => ({
+    ...item,
+    coverStyle: item.coverStyle || coverStyles[index % coverStyles.length],
+  })),
+)
 const { loading, run } = useAsyncState()
 
 const relativeTime = (dateValue) => {
@@ -119,14 +138,23 @@ onMounted(async () => {
 <template>
   <div class="flex flex-col gap-7 md:gap-8">
     <AppLoading v-if="loading" label="Загрузка новелл..." />
-    <HomeHero v-if="featuredNovels.length" :novels="featuredNovels" />
+    <div v-if="featuredNovels.length" class="hidden md:block">
+      <HomeHero :novels="featuredNovels" />
+    </div>
+    <MobileHomeCarousel v-if="featuredNovels.length" :novels="featuredNovels" />
     <ContinueReadingSection :items="continueReading" />
     <div class="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_504px] xl:gap-10">
       <LatestUpdatesSection :updates="latestUpdates" />
-      <aside class="flex flex-col gap-7">
+      <aside class="hidden flex-col gap-7 md:flex">
         <PopularNovelsPanel :novels="featuredNovels" />
         <PopularGenresPanel :genres="POPULAR_GENRES" />
       </aside>
     </div>
+    <section class="space-y-4 md:hidden">
+      <SectionTitle title="Вам может понравится" />
+      <div class="novel-grid">
+        <NovelGridCard v-for="item in mayLike" :key="item.id" :novel="item" />
+      </div>
+    </section>
   </div>
 </template>

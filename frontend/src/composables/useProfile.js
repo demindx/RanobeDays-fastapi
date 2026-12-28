@@ -15,6 +15,7 @@ export function useProfile() {
     if (!auth) return null
     return {
       ...auth,
+      id: profileUser.id,
       joinDate: profileUser.joinDate,
       stats: profileUser.stats,
       teams: profileUser.teams,

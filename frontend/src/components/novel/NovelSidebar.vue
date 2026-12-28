@@ -3,122 +3,122 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import SectionTitle from '../ui/SectionTitle.vue'
 import AppPanel from '../shared/AppPanel.vue'
-import AppSelect from '../shared/AppSelect.vue'
-import AppChip from '../shared/AppChip.vue'
+import CompactNovelRow from '../cards/CompactNovelRow.vue'
+import { formatCount } from '../../utils/format'
 
 const props = defineProps({
   novel: { type: Object, required: true },
-  readHref: { type: String, default: '' },
-  bookmarkOptions: { type: Array, default: () => [] },
-  selectedBookmarkId: { type: String, default: '' },
-  readingCtaLabel: { type: String, default: 'Читать' },
+  similarNovels: { type: Array, default: () => [] },
+  ratingBreakdown: { type: Array, default: () => [0, 0, 0, 0, 0] },
   userRating: { type: Number, default: 0 },
 })
-const emit = defineEmits(['update-bookmark', 'remove-bookmark', 'update-rating'])
+const emit = defineEmits(['update-rating'])
 
-const teams = computed(() =>
-  (props.novel.translators || []).map((item) =>
-    typeof item === 'string' ? { id: '', name: item } : item,
-  ),
-)
+const teams = computed(() => props.novel.translators || [])
+const votes = computed(() => Number(props.novel.votes || 0))
+const stars = computed(() => Math.max(0, Math.min(5, Math.round(Number(props.novel.rating || 0)))))
+const votesText = computed(() => {
+  if (!votes.value) return 'Пока нет оценок'
+  return `${formatCount(votes.value)} ${votes.value === 1 ? 'оценка' : votes.value < 5 ? 'оценки' : 'оценок'}`
+})
 </script>
 
 <template>
   <div class="space-y-5">
-    <section class="space-y-4">
-      <SectionTitle title="Закладка" />
-      <AppPanel class="space-y-3 p-4">
-        <AppSelect
-          :model-value="props.selectedBookmarkId"
-          :options="props.bookmarkOptions"
-          placeholder="Выберите закладку"
-          :action-label="props.selectedBookmarkId ? 'Убрать из закладок' : ''"
-          @update:model-value="emit('update-bookmark', $event)"
-          @action="emit('remove-bookmark')"
-        />
-        <RouterLink
-          :to="props.readHref || `/novel/${props.novel.id}`"
-          class="glass-primary flex h-11 items-center justify-center rounded-xl text-[13px] font-medium transition hover:brightness-105 active:scale-[0.98]"
-        >
-          {{ props.readingCtaLabel }}
-        </RouterLink>
-      </AppPanel>
-    </section>
-
-    <section class="space-y-4">
-      <SectionTitle title="Оценки читателей" />
-      <AppPanel class="p-4">
-        <div class="flex items-center justify-between gap-4">
-          <div>
-            <p class="text-[32px] font-medium leading-none text-[var(--rg-text)]">
-              {{ props.novel.rating || '—' }}
-            </p>
-            <p class="mt-2 text-[10px] text-hint">{{ props.novel.chapters?.length || 0 }} глав</p>
-          </div>
-          <div class="text-right">
-            <div class="flex items-center justify-end gap-1">
-              <button
-                v-for="n in 5"
-                :key="n"
-                type="button"
-                class="cursor-pointer text-xl leading-none transition hover:scale-110 active:scale-90"
-                :class="n <= props.userRating ? 'text-accent' : 'text-hint'"
-                :aria-label="`Оценка ${n}`"
-                @click="emit('update-rating', n === props.userRating ? 0 : n)"
-              >
-                {{ n <= props.userRating ? '★' : '☆' }}
-              </button>
-            </div>
-            <p class="mt-2 text-[10px] text-hint">
-              {{ props.userRating ? `Ваша оценка: ${props.userRating}` : 'Оцените новеллу' }}
-            </p>
-          </div>
-        </div>
+    <section v-if="props.similarNovels.length" class="space-y-4">
+      <SectionTitle title="Похожие новеллы" />
+      <AppPanel class="p-2.5">
+        <CompactNovelRow v-for="item in props.similarNovels" :key="item.id" :novel="item" />
       </AppPanel>
     </section>
 
     <section v-if="teams.length" class="space-y-4">
       <SectionTitle title="Команды перевода" />
-      <AppPanel class="space-y-2 p-3">
-        <component
-          :is="team.id ? RouterLink : 'div'"
-          v-for="(team, idx) in teams"
-          :key="team.id || idx"
-          :to="team.id ? '/team/' + team.id : undefined"
-          class="glass-interactive flex items-center gap-3 rounded-2xl p-2.5"
+      <AppPanel class="p-3">
+        <div
+          v-for="(team, index) in teams"
+          :key="team.id || index"
+          :class="[
+            'flex items-center gap-3 py-2.5 first:pt-0 last:pb-0',
+            index > 0 ? 'border-t border-[var(--rg-border)]' : '',
+          ]"
         >
           <div
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-xs font-medium text-accent"
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-lg font-medium text-accent"
           >
             {{ String(team.name || '?').slice(0, 1) }}
           </div>
           <div class="min-w-0 flex-1">
-            <p class="truncate text-[13px] font-medium text-[var(--rg-text)]">{{ team.name }}</p>
-            <p class="mt-0.5 text-[10px] text-hint">Команда перевода</p>
+            <p class="truncate text-[14px] font-medium text-[var(--rg-text)]">{{ team.name }}</p>
+            <p class="mt-1 truncate text-[11px] text-muted">
+              {{ team.subtitle || 'Перевод на русский' }}
+            </p>
           </div>
-          <span v-if="team.id" class="text-hint">›</span>
-        </component>
+          <RouterLink
+            v-if="team.id"
+            :to="'/team/' + team.id"
+            class="glass-control inline-flex h-8 w-[92px] shrink-0 items-center justify-center rounded-xl text-[11px] text-soft transition hover:border-[var(--rg-border-2)] hover:text-[var(--rg-text)]"
+          >
+            Профиль
+          </RouterLink>
+          <span
+            v-else
+            class="glass-control inline-flex h-8 w-[92px] shrink-0 items-center justify-center rounded-xl text-[11px] text-soft"
+          >
+            Профиль
+          </span>
+        </div>
       </AppPanel>
     </section>
 
     <section class="space-y-4">
-      <SectionTitle title="Информация" />
-      <AppPanel class="space-y-2.5 p-4 text-xs">
-        <div class="flex flex-wrap gap-2">
-          <AppChip v-if="props.novel.status" :label="props.novel.status" active size="sm" />
-          <AppChip v-if="props.novel.ageRating" :label="props.novel.ageRating" size="sm" />
-          <AppChip
-            v-if="props.novel.releaseYear"
-            :label="String(props.novel.releaseYear)"
-            size="sm"
-          />
+      <SectionTitle title="Оценки читателей" />
+      <AppPanel class="p-5">
+        <div class="flex items-start gap-5 sm:gap-7">
+          <div class="w-[92px] shrink-0">
+            <p class="text-[40px] font-medium leading-none text-[var(--rg-text)] sm:text-[44px]">
+              {{ props.novel.rating ?? '—' }}
+            </p>
+            <div class="mt-2 flex items-center gap-0.5 text-[15px] leading-none">
+              <button
+                v-for="n in 5"
+                :key="n"
+                type="button"
+                class="cursor-pointer transition hover:scale-110 active:scale-90"
+                :class="
+                  n <= (props.userRating || stars)
+                    ? 'text-[var(--rg-lime)]'
+                    : 'text-[var(--rg-surface-3)]'
+                "
+                :aria-label="`Оценка ${n}`"
+                @click="emit('update-rating', n === props.userRating ? 0 : n)"
+              >
+                ★
+              </button>
+            </div>
+            <p class="mt-1.5 text-[11px] text-muted">{{ votesText }}</p>
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-2 pt-0.5">
+            <div
+              v-for="(value, index) in props.ratingBreakdown"
+              :key="index"
+              class="flex items-center gap-2.5"
+            >
+              <span class="w-2.5 shrink-0 text-[11px] leading-none text-muted">
+                {{ 5 - index }}
+              </span>
+              <div
+                class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--rg-surface-3)]"
+              >
+                <div
+                  class="h-full rounded-full bg-[var(--rg-lime)]"
+                  :style="{ width: `${value}%` }"
+                />
+              </div>
+            </div>
+          </div>
         </div>
-        <p v-if="props.novel.originalLanguage" class="text-muted">
-          Язык оригинала: <span class="text-soft">{{ props.novel.originalLanguage }}</span>
-        </p>
-        <p v-if="props.novel.translationLanguage" class="text-muted">
-          Язык перевода: <span class="text-soft">{{ props.novel.translationLanguage }}</span>
-        </p>
       </AppPanel>
     </section>
   </div>

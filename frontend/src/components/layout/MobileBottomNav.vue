@@ -4,37 +4,45 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Icon from '../icons/Icon.vue'
 import NavCatalogIcon from '../icons/NavCatalogIcon.vue'
 import NavBookmarkIcon from '../icons/NavBookmarkIcon.vue'
+import NavHomeIcon from '../icons/NavHomeIcon.vue'
+import UserIcon from '../icons/UserIcon.vue'
 import NotificationBellIcon from '../icons/NotificationBellIcon.vue'
 import NavMenuIcon from '../icons/NavMenuIcon.vue'
 import CloseIcon from '../icons/CloseIcon.vue'
 import SettingsIcon from '../icons/SettingsIcon.vue'
 import LogoutIcon from '../icons/LogoutIcon.vue'
 import AppButton from '../shared/AppButton.vue'
-import { useTheme } from '../../composables/useTheme'
 import { useAuth } from '../../composables/useAuth'
 import { useProfile } from '../../composables/useProfile'
-import { navLinks } from '../../constants/navigation'
 
 const route = useRoute()
 const router = useRouter()
 const isMenuOpen = ref(false)
-const { isDark, toggleTheme } = useTheme()
 const { isAuthenticated, isAuthModalOpen, user, logout } = useAuth()
-const { openSettings } = useProfile()
+const { isSettingsOpen, openSettings, closeSettings } = useProfile()
 
 const visible = computed(() => route.name !== 'chapter')
-const mainLinks = navLinks
-  .filter((link) => link.to !== '/')
-  .map((link) => ({
-    ...link,
-    icon: link.to === '/catalog' ? NavCatalogIcon : NavBookmarkIcon,
-  }))
+const mainLinks = [
+  { label: 'Каталог', to: '/catalog', icon: NavCatalogIcon },
+  { label: 'Закладки', to: '/bookmarks', icon: NavBookmarkIcon },
+]
+const menuLinks = [
+  { label: 'Главная', to: '/', icon: NavHomeIcon },
+  { label: 'Каталог', to: '/catalog', icon: NavCatalogIcon },
+  { label: 'Закладки', to: '/bookmarks', icon: NavBookmarkIcon },
+  { label: 'Уведомления', to: '/notifications', icon: NotificationBellIcon },
+  { label: 'Профиль', to: '/profile', icon: UserIcon },
+]
 
 const closeMenu = () => {
   isMenuOpen.value = false
 }
 const handleLogout = () => {
   logout()
+  closeMenu()
+}
+const handleProfile = () => {
+  closeSettings()
   closeMenu()
 }
 const handleSettings = () => {
@@ -118,29 +126,14 @@ const openAuthFromMenu = () => {
       />
       <aside
         :class="[
-          'glass-sheet absolute right-0 top-0 flex h-full w-[86%] max-w-[312px] flex-col rounded-l-[24px] rounded-r-none p-5 transition-transform duration-200',
+          'glass-menu absolute right-0 top-0 flex h-full w-[80%] max-w-[312px] flex-col rounded-l-[24px] rounded-r-none p-5 transition-transform duration-200',
           isMenuOpen ? 'translate-x-0' : 'translate-x-full',
         ]"
       >
-        <div class="mb-5 flex items-center justify-end">
-          <button
-            type="button"
-            aria-label="Закрыть меню"
-            class="rg-icon-button h-9 w-9 rounded-full"
-            @click="closeMenu"
-          >
-            <CloseIcon class="h-4 w-4" />
-          </button>
-        </div>
-
-        <div v-if="isAuthenticated" class="mb-4">
-          <RouterLink
-            to="/profile"
-            class="glass-row flex items-center gap-3 p-3 transition hover:bg-[var(--rg-surface-2)]"
-            @click="closeMenu"
-          >
+        <div class="flex items-center gap-4">
+          <template v-if="isAuthenticated">
             <div
-              class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-sm font-medium text-accent"
+              class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] text-[22px] font-medium text-accent"
             >
               <img
                 v-if="user?.avatarUrl"
@@ -150,74 +143,68 @@ const openAuthFromMenu = () => {
               />
               <span v-else>{{ (user?.login || 'U').slice(0, 1).toUpperCase() }}</span>
             </div>
-            <div class="min-w-0">
-              <p class="truncate text-sm font-medium text-[var(--rg-text)]">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-[17px] font-medium text-[var(--rg-text)]">
                 {{ user?.login || 'Профиль' }}
               </p>
-              <p class="mt-0.5 truncate text-[11px] text-hint">{{ user?.email || 'Профиль' }}</p>
+              <p class="mt-0.5 truncate text-[12px] text-hint">{{ user?.email || '' }}</p>
             </div>
-          </RouterLink>
-        </div>
-
-        <AppButton v-else variant="primary" block class="mb-4 h-11" @click="openAuthFromMenu">
-          Войти
-        </AppButton>
-
-        <div class="flex flex-col gap-1">
-          <RouterLink
-            v-for="link in navLinks"
-            :key="link.to"
-            :to="link.to"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[13px] text-soft transition hover:bg-[var(--rg-surface-2)] hover:text-[var(--rg-text)]"
-            @click="closeMenu"
-          >
-            <Icon v-if="link.to === '/'" class="h-4 w-auto" />
-            <NavCatalogIcon
-              v-else-if="link.to === '/catalog'"
-              class="h-[18px] w-[18px] text-hint"
-            />
-            <NavBookmarkIcon v-else class="h-[18px] w-[18px] text-hint" />
-            <span>{{ link.label }}</span>
-          </RouterLink>
-          <RouterLink
-            to="/notifications"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[13px] text-soft transition hover:bg-[var(--rg-surface-2)] hover:text-[var(--rg-text)]"
-            @click="closeMenu"
-          >
-            <NotificationBellIcon class="h-[18px] w-[18px] text-hint" />
-            <span>Уведомления</span>
-          </RouterLink>
-          <RouterLink
-            to="/profile"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[13px] text-soft transition hover:bg-[var(--rg-surface-2)] hover:text-[var(--rg-text)]"
-            @click="closeMenu"
-          >
-            <SettingsIcon class="h-[18px] w-[18px] text-hint" />
-            <span>Профиль</span>
-          </RouterLink>
+          </template>
+          <AppButton v-else variant="primary" size="sm" class="flex-1" @click="openAuthFromMenu">
+            Войти
+          </AppButton>
           <button
             type="button"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left text-[13px] text-soft transition hover:bg-[var(--rg-surface-2)] hover:text-[var(--rg-text)]"
+            aria-label="Закрыть меню"
+            class="rg-icon-button h-8 w-8 shrink-0 rounded-full"
+            @click="closeMenu"
+          >
+            <CloseIcon class="h-3 w-3" />
+          </button>
+        </div>
+
+        <div class="my-4 border-t border-[var(--rg-border)]" />
+
+        <nav class="flex flex-col gap-1">
+          <RouterLink
+            v-for="link in menuLinks"
+            :key="link.to"
+            :to="link.to"
+            :class="[
+              'flex h-12 w-full items-center gap-3 rounded-xl border px-3.5 text-[14px] transition',
+              route.path === link.to && !(link.to === '/profile' && isSettingsOpen)
+                ? 'border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] font-medium text-accent'
+                : 'border-transparent text-soft hover:bg-[var(--rg-surface-2)] hover:text-[var(--rg-text)]',
+            ]"
+            @click="link.to === '/profile' ? handleProfile() : closeMenu()"
+          >
+            <component
+              :is="link.icon"
+              :class="['h-[18px] w-[18px]', route.path === link.to ? 'text-current' : 'text-hint']"
+            />
+            <span>{{ link.label }}</span>
+          </RouterLink>
+
+          <button
+            type="button"
+            :class="[
+              'flex h-12 w-full items-center gap-3 rounded-xl border px-3.5 text-left text-[14px] transition',
+              route.path === '/profile' && isSettingsOpen
+                ? 'border-[var(--rg-active-border)] bg-[var(--rg-active-bg)] font-medium text-accent'
+                : 'border-transparent text-soft hover:bg-[var(--rg-surface-2)] hover:text-[var(--rg-text)]',
+            ]"
             @click="handleSettings"
           >
             <SettingsIcon class="h-[18px] w-[18px] text-hint" />
             <span>Настройки</span>
           </button>
-        </div>
+        </nav>
 
         <div class="mt-auto border-t border-[var(--rg-border)] pt-3">
           <button
-            type="button"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[13px] text-soft transition hover:bg-[var(--rg-surface-2)] hover:text-[var(--rg-text)]"
-            @click="toggleTheme"
-          >
-            <SettingsIcon class="h-[18px] w-[18px] text-hint" />
-            <span>{{ isDark ? 'Тёмная' : 'Светлая' }} тема</span>
-          </button>
-          <button
             v-if="isAuthenticated"
             type="button"
-            class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[13px] text-[#ff9e9e] transition hover:bg-[#ff9e9e14]"
+            class="flex h-12 w-full items-center gap-3 rounded-xl px-3.5 text-left text-[14px] text-[#ff9e9e] transition hover:bg-[#ff9e9e14]"
             @click="handleLogout"
           >
             <LogoutIcon class="h-[18px] w-[18px] text-[#ff9e9e]" />

@@ -48,7 +48,7 @@ export function useChapter() {
   const chapterOptions = computed(() =>
     chapters.value.map((c) => ({
       value: c.id,
-      label: `Глава ${c.number}: ${c.title}`,
+      label: c.title ? `Глава ${c.number} · ${c.title}` : `Глава ${c.number}`,
     })),
   )
 

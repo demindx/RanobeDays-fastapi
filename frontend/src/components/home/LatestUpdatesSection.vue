@@ -22,7 +22,7 @@ watch(
 
 <template>
   <section>
-    <SectionTitle title="Последние обновления" />
+    <SectionTitle title="Последние обновления" mobile-title="Последние главы" />
     <AppEmptyState v-if="!props.updates.length" compact class="mt-4">
       Пока нет свежих обновлений.
     </AppEmptyState>
