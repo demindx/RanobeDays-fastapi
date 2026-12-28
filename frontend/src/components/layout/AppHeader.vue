@@ -19,7 +19,7 @@ const links = navLinks.filter((link) => link.to !== '/bookmarks')
     <AppSearchInput />
   </header>
 
-  <header class="glass-header hidden border-b border-[var(--rg-border)] md:block">
+  <header class="glass-header relative z-40 hidden border-b border-[var(--rg-border)] md:block">
     <div class="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-5 lg:px-7">
       <div class="flex shrink-0 items-center gap-6">
         <RouterLink to="/" aria-label="RanobeDays — на главную" class="transition hover:opacity-85">
