@@ -63,7 +63,7 @@ const itemClass =
     >
       <div
         v-if="isOpen"
-        class="glass-panel absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden p-1.5"
+        class="glass-menu absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden p-1.5"
       >
         <div class="px-3 py-2.5">
           <p class="truncate text-[13px] font-medium text-[var(--rg-text)]">
