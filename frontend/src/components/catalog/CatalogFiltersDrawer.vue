@@ -2,6 +2,7 @@
 import AppChip from '../shared/AppChip.vue'
 import FilterMultiSelect from './FilterMultiSelect.vue'
 import AppButton from '../shared/AppButton.vue'
+import CloseIcon from '../icons/CloseIcon.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -53,14 +54,7 @@ const toggleAge = (rating) => {
               aria-label="Закрыть фильтры"
               @click="emit('close')"
             >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M6 6L18 18M18 6L6 18"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                />
-              </svg>
+              <CloseIcon class="h-4 w-4" />
             </button>
           </header>
 

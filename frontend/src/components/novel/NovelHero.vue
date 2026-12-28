@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import NovelCover from '../shared/NovelCover.vue'
 import AppChip from '../shared/AppChip.vue'
 import NavBookmarkIcon from '../icons/NavBookmarkIcon.vue'
+import ShareIcon from '../icons/ShareIcon.vue'
 
 const props = defineProps({
   novel: { type: Object, required: true },
@@ -178,15 +179,7 @@ const handleShare = async () => {
             class="rg-icon-button h-12 w-12 shrink-0 rounded-xl"
             @click="handleShare"
           >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 16V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <ShareIcon />
           </button>
           <button
             type="button"
@@ -227,15 +220,7 @@ const handleShare = async () => {
         class="rg-icon-button h-12 w-12 shrink-0 rounded-xl"
         @click="handleShare"
       >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M12 16V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <ShareIcon />
       </button>
       <button
         type="button"

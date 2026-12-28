@@ -52,10 +52,6 @@ export function useChapter() {
     })),
   )
 
-  const novelTitle = computed(() =>
-    chapters.value.length > 0 ? `Глава ${chapter.value?.number || ''}` : '',
-  )
-
   return {
     novelId,
     chapterId,
@@ -66,7 +62,6 @@ export function useChapter() {
     hasNext,
     prevChapterId,
     nextChapterId,
-    novelTitle,
     loading,
     error,
   }
