@@ -29,15 +29,6 @@
   --rg-frost-tint: rgba(255, 255, 255, 0.06);
   --rg-frost-tint-strong: rgba(255, 255, 255, 0.085);
   --rg-frost-hover: rgba(255, 255, 255, 0.11);
-  --rg-frost-sheen: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.12),
-    rgba(255, 255, 255, 0.02) 34%,
-    rgba(255, 255, 255, 0) 58%,
-    rgba(196, 255, 97, 0.04) 100%
-  );
-  --rg-frost-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
-  --rg-frost-noise-size: 180px 180px;
   --rg-frost-blur-panel: blur(32px) saturate(165%);
   --rg-frost-blur-control: blur(18px) saturate(160%);
 }
@@ -68,13 +59,6 @@
   --rg-frost-tint: rgba(255, 255, 255, 0.55);
   --rg-frost-tint-strong: rgba(255, 255, 255, 0.72);
   --rg-frost-hover: rgba(255, 255, 255, 0.85);
-  --rg-frost-sheen: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.8),
-    rgba(255, 255, 255, 0.25) 38%,
-    rgba(255, 255, 255, 0) 66%,
-    rgba(132, 204, 22, 0.06) 100%
-  );
 }
 
 html,
@@ -164,11 +148,6 @@ input[type='number']::-webkit-inner-spin-button {
 @layer components {
   .glass-control {
     background-color: var(--rg-frost-tint);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     border: 1px solid var(--rg-border);
     backdrop-filter: var(--rg-frost-blur-control);
     -webkit-backdrop-filter: var(--rg-frost-blur-control);
@@ -180,11 +159,6 @@ input[type='number']::-webkit-inner-spin-button {
 
   .glass-card {
     background-color: var(--rg-frost-tint);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     border: 1px solid var(--rg-border);
     border-radius: 20px;
     backdrop-filter: var(--rg-frost-blur-panel);
@@ -197,11 +171,6 @@ input[type='number']::-webkit-inner-spin-button {
 
   .glass-row {
     background-color: var(--rg-frost-tint);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     border: 1px solid var(--rg-border);
     border-radius: 16px;
     backdrop-filter: var(--rg-frost-blur-panel);
@@ -214,11 +183,6 @@ input[type='number']::-webkit-inner-spin-button {
 
   .glass-panel {
     background-color: var(--rg-frost-tint-strong);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     border: 1px solid var(--rg-border);
     border-radius: 24px;
     backdrop-filter: var(--rg-frost-blur-panel);
@@ -231,11 +195,6 @@ input[type='number']::-webkit-inner-spin-button {
 
   .glass-sheet {
     background-color: var(--rg-frost-tint-strong);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     border: 1px solid rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(28px) saturate(165%);
     -webkit-backdrop-filter: blur(28px) saturate(165%);
@@ -246,11 +205,6 @@ input[type='number']::-webkit-inner-spin-button {
 
   .glass-pill {
     background-color: var(--rg-pill);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 999px;
     backdrop-filter: var(--rg-frost-blur-control);
@@ -268,11 +222,6 @@ input[type='number']::-webkit-inner-spin-button {
 
   .glass-header {
     background-color: var(--rg-header);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     backdrop-filter: blur(28px) saturate(165%);
     -webkit-backdrop-filter: blur(28px) saturate(165%);
   }
@@ -303,11 +252,6 @@ input[type='number']::-webkit-inner-spin-button {
     justify-content: center;
     border-radius: 12px;
     background-color: var(--rg-frost-tint);
-    background-image: var(--rg-frost-noise), var(--rg-frost-sheen);
-    background-size:
-      var(--rg-frost-noise-size),
-      100% 100%;
-    background-blend-mode: overlay, normal;
     border: 1px solid var(--rg-border);
     color: var(--rg-text-2);
     backdrop-filter: var(--rg-frost-blur-control);

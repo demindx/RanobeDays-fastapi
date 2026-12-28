@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import NovelCover from '../shared/NovelCover.vue'
 import AppChip from '../shared/AppChip.vue'
@@ -9,8 +9,20 @@ const props = defineProps({
   novels: { type: Array, default: () => [] },
 })
 
+const SWIPE_THRESHOLD = 48
 const slides = computed(() => props.novels.slice(0, 5))
-const activeIndex = ref(0)
+const slideCount = computed(() => slides.value.length)
+const bufferSlides = computed(() => {
+  const list = slides.value
+  return list.length > 1 ? [...list, ...list, ...list] : list
+})
+const virtualIndex = ref(0)
+const transitionEnabled = ref(true)
+const activeIndex = computed(() => {
+  const length = slideCount.value
+  if (!length) return 0
+  return ((virtualIndex.value % length) + length) % length
+})
 const bookmarks = ref([])
 const viewportRef = ref(null)
 const dragging = ref(false)
@@ -21,6 +33,85 @@ let startX = 0
 let startY = 0
 let tracking = false
 let moved = false
+let snapFrame = null
+let suppressTimer = null
+
+const startAt = (logicalIndex = 0) => {
+  const length = slideCount.value
+  virtualIndex.value = length > 1 ? length + logicalIndex : 0
+}
+
+watch(
+  slideCount,
+  (length, previousLength) => {
+    if (!length) {
+      virtualIndex.value = 0
+      return
+    }
+    const logical =
+      previousLength && previousLength > 0
+        ? ((virtualIndex.value % previousLength) + previousLength) % previousLength
+        : 0
+    transitionEnabled.value = false
+    startAt(Math.min(logical, length - 1))
+    nextTick(() => {
+      if (snapFrame !== null) cancelAnimationFrame(snapFrame)
+      snapFrame = requestAnimationFrame(() => {
+        snapFrame = null
+        transitionEnabled.value = true
+      })
+    })
+  },
+  { immediate: true },
+)
+
+const jumpToMiddle = (logicalIndex) => {
+  const length = slideCount.value
+  if (length <= 1) return
+  transitionEnabled.value = false
+  virtualIndex.value = length + logicalIndex
+  nextTick(() => {
+    if (snapFrame !== null) cancelAnimationFrame(snapFrame)
+    snapFrame = requestAnimationFrame(() => {
+      snapFrame = null
+      transitionEnabled.value = true
+    })
+  })
+}
+
+const rebalance = () => {
+  const length = slideCount.value
+  if (length <= 1) return
+  if (virtualIndex.value < length || virtualIndex.value >= length * 2) {
+    jumpToMiddle(activeIndex.value)
+  }
+}
+
+const normalizeIndex = (index, length) => ((index % length) + length) % length
+
+const moveTo = (nextIndex) => {
+  const length = slideCount.value
+  if (nextIndex < 0 || nextIndex >= length * 3) {
+    jumpToMiddle(normalizeIndex(nextIndex, length))
+    return
+  }
+  virtualIndex.value = nextIndex
+}
+
+const goTo = (index) => {
+  const length = slideCount.value
+  if (length <= 1) return
+  const target = normalizeIndex(index, length)
+  let delta = target - activeIndex.value
+  if (delta > length / 2) delta -= length
+  if (delta < -length / 2) delta += length
+  moveTo(virtualIndex.value + delta)
+}
+
+const goRelative = (delta) => {
+  if (slideCount.value <= 1) return
+  moveTo(virtualIndex.value + delta)
+}
 
 const hrefOf = (novel) => (novel.href && novel.href !== '#' ? novel.href : `/novel/${novel.id}`)
 const subtitleOf = (novel) =>
@@ -35,17 +126,6 @@ const toggleBookmark = (novel) => {
     ? bookmarks.value.filter((id) => id !== novel.id)
     : [...bookmarks.value, novel.id]
 }
-
-const goTo = (index) => {
-  activeIndex.value = Math.max(0, Math.min(index, Math.max(slides.value.length - 1, 0)))
-}
-watch(
-  () => slides.value.length,
-  (length) => {
-    if (!length) return
-    if (activeIndex.value >= length) activeIndex.value = 0
-  },
-)
 
 const cleanup = () => {
   window.removeEventListener('pointermove', onMove)
@@ -63,9 +143,7 @@ const onMove = (event) => {
     dragging.value = true
   }
   const width = viewportRef.value?.clientWidth || 400
-  const edge =
-    (activeIndex.value === 0 && dx > 0) || (activeIndex.value === slides.value.length - 1 && dx < 0)
-  dragOffset.value = Math.max(-width, Math.min(width, dx * (edge ? 0.35 : 1)))
+  dragOffset.value = Math.max(-width, Math.min(width, dx))
 }
 
 const onUp = () => {
@@ -77,14 +155,21 @@ const onUp = () => {
   cleanup()
   if (wasMoved) {
     suppressClick.value = true
-    setTimeout(() => {
+    if (suppressTimer !== null) clearTimeout(suppressTimer)
+    suppressTimer = setTimeout(() => {
+      suppressTimer = null
       suppressClick.value = false
     }, 0)
-    if (dx <= -48) goTo(activeIndex.value + 1)
-    else if (dx >= 48) goTo(activeIndex.value - 1)
+    if (dx <= -SWIPE_THRESHOLD) goRelative(1)
+    else if (dx >= SWIPE_THRESHOLD) goRelative(-1)
   }
   dragOffset.value = 0
   dragging.value = false
+}
+
+const onTrackTransitionEnd = (event) => {
+  if (event.target !== event.currentTarget || event.propertyName !== 'transform') return
+  rebalance()
 }
 
 const onDown = (event) => {
@@ -106,10 +191,14 @@ const onClickCapture = (event) => {
   suppressClick.value = false
 }
 const onKeydown = (event) => {
-  if (event.key === 'ArrowLeft') goTo(activeIndex.value - 1)
-  if (event.key === 'ArrowRight') goTo(activeIndex.value + 1)
+  if (event.key === 'ArrowLeft') goRelative(-1)
+  if (event.key === 'ArrowRight') goRelative(1)
 }
-onBeforeUnmount(cleanup)
+onBeforeUnmount(() => {
+  cleanup()
+  if (snapFrame !== null) cancelAnimationFrame(snapFrame)
+  if (suppressTimer !== null) clearTimeout(suppressTimer)
+})
 </script>
 
 <template>
@@ -140,10 +229,19 @@ onBeforeUnmount(cleanup)
     >
       <div
         class="flex will-change-transform"
-        :class="dragging ? '' : 'transition-transform duration-300 ease-out'"
-        :style="{ transform: `translate3d(calc(${-activeIndex * 100}% + ${dragOffset}px), 0, 0)` }"
+        :class="dragging || !transitionEnabled ? '' : 'transition-transform duration-300 ease-out'"
+        :style="{
+          transform: `translate3d(calc(${-virtualIndex * 100}% + ${dragOffset}px), 0, 0)`,
+        }"
+        @transitionend="onTrackTransitionEnd"
       >
-        <article v-for="novel in slides" :key="novel.id" class="w-full shrink-0 p-5 sm:p-6 lg:p-7">
+        <article
+          v-for="(novel, bufferIndex) in bufferSlides"
+          :key="`${bufferIndex}-${novel.id}`"
+          class="w-full shrink-0 p-5 sm:p-6 lg:p-7"
+          :aria-hidden="bufferIndex !== virtualIndex"
+          :inert="bufferIndex !== virtualIndex || undefined"
+        >
           <div
             class="grid gap-5 md:grid-cols-[160px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14"
           >
