@@ -25,6 +25,7 @@ const activeIndex = computed(() => {
 })
 const bookmarks = ref([])
 const viewportRef = ref(null)
+const trackRef = ref(null)
 const dragging = ref(false)
 const dragOffset = ref(0)
 const suppressClick = ref(false)
@@ -33,12 +34,24 @@ let startX = 0
 let startY = 0
 let tracking = false
 let moved = false
-let snapFrame = null
+let snapToken = 0
 let suppressTimer = null
+
+const settleWithoutTransition = () => {
+  const token = ++snapToken
+  nextTick(() => {
+    if (token !== snapToken) return
+    // Commit the jump before re-enabling transition, otherwise the browser
+    // animates from the old buffer position and visibly rewinds the carousel.
+    if (trackRef.value) void trackRef.value.offsetWidth
+    transitionEnabled.value = true
+  })
+}
 
 const startAt = (logicalIndex = 0) => {
   const length = slideCount.value
   virtualIndex.value = length > 1 ? length + logicalIndex : 0
+  settleWithoutTransition()
 }
 
 watch(
@@ -54,13 +67,6 @@ watch(
         : 0
     transitionEnabled.value = false
     startAt(Math.min(logical, length - 1))
-    nextTick(() => {
-      if (snapFrame !== null) cancelAnimationFrame(snapFrame)
-      snapFrame = requestAnimationFrame(() => {
-        snapFrame = null
-        transitionEnabled.value = true
-      })
-    })
   },
   { immediate: true },
 )
@@ -70,13 +76,7 @@ const jumpToMiddle = (logicalIndex) => {
   if (length <= 1) return
   transitionEnabled.value = false
   virtualIndex.value = length + logicalIndex
-  nextTick(() => {
-    if (snapFrame !== null) cancelAnimationFrame(snapFrame)
-    snapFrame = requestAnimationFrame(() => {
-      snapFrame = null
-      transitionEnabled.value = true
-    })
-  })
+  settleWithoutTransition()
 }
 
 const rebalance = () => {
@@ -196,7 +196,7 @@ const onKeydown = (event) => {
 }
 onBeforeUnmount(() => {
   cleanup()
-  if (snapFrame !== null) cancelAnimationFrame(snapFrame)
+  snapToken += 1
   if (suppressTimer !== null) clearTimeout(suppressTimer)
 })
 </script>
@@ -228,6 +228,7 @@ onBeforeUnmount(() => {
       @dragstart.prevent
     >
       <div
+        ref="trackRef"
         class="flex will-change-transform"
         :class="dragging || !transitionEnabled ? '' : 'transition-transform duration-300 ease-out'"
         :style="{
